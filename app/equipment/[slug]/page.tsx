@@ -29,12 +29,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <>
       <SiteNav home={false} />
       <main id="main" className="bg-night pt-14">
-        <div className="relative h-[72svh] min-h-[420px] overflow-hidden">
-          <Image src={stillFor(p)} alt={`${p.name} in the BM Fitness showroom`} fill priority sizes="100vw" className="object-cover portrait:hidden" />
-          <Image src={stillFor(p, true)} alt={`${p.name} in the BM Fitness showroom`} fill priority sizes="100vw" className="hidden object-cover portrait:block" />
+        <div data-float="pan" className="relative h-[72svh] min-h-[420px] overflow-hidden">
+          <Image src={stillFor(p)} alt={`${p.name} in the BM Fitness showroom`} fill priority sizes="100vw" data-float-inner className="object-cover portrait:hidden" />
+          <Image src={stillFor(p, true)} alt={`${p.name} in the BM Fitness showroom`} fill priority sizes="100vw" data-float-inner className="hidden object-cover portrait:block" />
           <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,11,10,1)_0%,rgba(11,11,10,0.5)_30%,rgba(11,11,10,0)_60%)]" />
         </div>
-        <section className="mx-auto -mt-28 grid max-w-[1440px] gap-12 px-5 pb-20 md:grid-cols-12 md:gap-8 md:px-10 md:pb-28">
+        <section className="mx-auto -mt-28 grid max-w-[1760px] gap-12 px-5 pb-20 md:grid-cols-12 md:gap-8 md:px-[var(--gutter)] md:pb-28">
           <div className="relative md:col-span-6">
             <Link href="/#equipment" className="label inline-flex items-center gap-2 text-stone hover:text-champagne">
               <ArrowLeft className="size-3.5" /> All equipment
@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <p className="label mt-10 text-champagne">
               {p.index} — {p.category}
             </p>
-            <h1 className="display mt-4 text-[clamp(60px,8vw,132px)]">{p.name}</h1>
+            <h1 data-magnetic="text" data-strength="10" className="display mt-4 text-[clamp(60px,8vw,132px)]">{p.name}</h1>
             <p className="mt-6 max-w-[48ch] text-[17px] leading-relaxed text-stone">{p.description}</p>
             <div className="mt-10">
               <SpecTable rows={p.highlights} />
@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
           {p.detail && (
             <div className="relative md:col-span-6 md:pt-40">
-              <div className="relative aspect-[16/9] overflow-hidden bg-coal">
+              <div data-float="frame" className="relative aspect-[16/9] overflow-hidden bg-coal">
                 <DetailVideo src={p.detail.video} poster={p.detail.poster} label={`${p.name} in use`} />
               </div>
               <p className="label mt-4 text-ash">From the showroom film</p>

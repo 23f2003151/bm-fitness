@@ -33,7 +33,7 @@ export function CollectionSection() {
 
   return (
     <section id="equipment" ref={root} aria-labelledby="equipment-title" className="bg-coal">
-      <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-36">
+      <div className="mx-auto max-w-[1760px] px-5 py-24 md:px-[var(--gutter)] md:py-36">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-8">
             <Reveal>
@@ -41,13 +41,13 @@ export function CollectionSection() {
                 <span className="h-px w-6 bg-champagne/60" aria-hidden /> Equipment · 04 stations
               </p>
             </Reveal>
-            <h2 id="equipment-title" className="display mt-6 text-[clamp(48px,6.6vw,112px)]">
-              <Reveal as="span" lines={["No treadmill rows.", "Just strength, redefined."]} mutedFrom={1} />
+            <h2 id="equipment-title" data-magnetic="text" data-strength="10" className="display mt-6 text-[clamp(48px,6vw,112px)] leading-[0.88]">
+              <Reveal as="span" lines={["Four stations.", "Room around each."]} mutedFrom={1} />
             </h2>
           </div>
           <Reveal className="self-end md:col-span-4" delay={0.2}>
-            <p className="max-w-[38ch] text-[16px] leading-relaxed text-stone">
-              Four stations, each with room around it. Nothing is lined up in rows, and nothing on the floor is there to fill space.
+            <p data-magnetic="text" data-strength="4" className="max-w-[38ch] text-[16px] leading-relaxed text-stone">
+              Every station from the film, shown where it stands on the showroom floor. Open one for what the film shows of it, or ask us about it directly.
             </p>
           </Reveal>
         </div>
@@ -59,6 +59,7 @@ export function CollectionSection() {
               <li key={p.slug} className="grid items-end gap-8 md:grid-cols-12 md:gap-10">
                 <button
                   data-frame
+                  data-float="frame"
                   onClick={() => open(p.slug)}
                   aria-label={`View the ${p.name}`}
                   className={`group relative block aspect-[16/10] w-full overflow-hidden bg-graphite md:col-span-8 ${flip ? "md:order-2" : ""}`}
@@ -68,6 +69,7 @@ export function CollectionSection() {
                     alt={`${p.name} in the BM Fitness showroom`}
                     fill
                     sizes="(min-width: 768px) 66vw, 100vw"
+                    data-float-inner
                     className="object-cover transition-[filter] duration-700 group-hover:brightness-110"
                   />
                   <span className="pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow duration-500 group-hover:shadow-[inset_0_0_0_1px_var(--color-champagne)]" aria-hidden />
@@ -76,7 +78,7 @@ export function CollectionSection() {
                   <Reveal>
                     <p className="num font-display text-[96px] font-medium leading-none text-champagne/25 md:text-[132px]">{p.index}</p>
                     <p className="label mt-2 text-ash">{p.category}</p>
-                    <h3 className="display mt-3 text-[48px] md:text-[60px]">{p.name}</h3>
+                    <h3 data-magnetic="text" data-strength="8" className="display mt-3 text-[48px] md:text-[60px]">{p.name}</h3>
                     <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-stone">{p.short}</p>
                     <ul className="mt-6 divide-y divide-rule border-y border-rule">
                       {p.highlights.map((h) => (

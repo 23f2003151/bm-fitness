@@ -88,18 +88,18 @@ export function ContactSection() {
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="border-t border-rule bg-night">
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-12 md:gap-8 md:px-10 md:py-36">
+      <div className="mx-auto grid max-w-[1760px] gap-12 px-5 py-24 md:grid-cols-12 md:gap-8 md:px-[var(--gutter)] md:py-36">
         <div className="md:col-span-5">
           <Reveal>
             <p className="label flex items-center gap-3 text-champagne">
               <span className="h-px w-6 bg-champagne/60" aria-hidden /> Contact · Product inquiry
             </p>
           </Reveal>
-          <h2 id="contact-title" className="display mt-6 whitespace-nowrap text-[clamp(46px,5.4vw,92px)]">
+          <h2 id="contact-title" data-magnetic="text" data-strength="10" className="display mt-6 whitespace-nowrap text-[clamp(46px,5.4vw,92px)]">
             <Reveal as="span" lines={["Train on it", "before you", "decide."]} mutedFrom={2} />
           </h2>
           <Reveal delay={0.15}>
-            <p className="mt-8 max-w-[40ch] text-[16px] leading-relaxed text-stone">
+            <p data-magnetic="text" data-strength="4" className="mt-8 max-w-[40ch] text-[16px] leading-relaxed text-stone">
               Ask about a station, request pricing, or book a private hour on the showroom floor. We reply by email.
             </p>
           </Reveal>

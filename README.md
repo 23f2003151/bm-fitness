@@ -2,91 +2,224 @@
 
 A scroll-controlled walk through the BM Fitness showroom. Scrolling moves the camera through 50 seconds of Google Flow footage, forward and backward; each machine's information appears while it is in frame. After the film come the stations, the equipment collection, About, Engineering, a showroom visit section, a working inquiry form and the footer.
 
-Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigger and Lenis. No dependencies were added for the video work.
+**Status: `v1.0.0-desktop`, the approved desktop version (21 Dec 2026).** Mobile optimisation and deployment have not started.
 
-## Run it
+## Features
+
+- **Scroll-controlled showroom film.** 50 s of footage that follows the scroll exactly, in both directions, paced so the camera slows while each machine is held in frame. A chapter rail, a Film on/off switch and a skip link.
+- **Chapter overlays.** Each station's name, a short description and what the film shows of it, with buttons to the product drawer and the inquiry form.
+- **Equipment.** A station picker, the equipment collection, a product drawer and a page for each station.
+- **Champagne Flow cursor trail.** A fine ivory and champagne ribbon of light behind the mouse pointer.
+- **Pointer motion.** Headlines that lean toward the mouse, the film overlay's drift, floating product pictures and magnetic buttons.
+- **Inquiry form.** Validates, and sends to a webhook when one is set.
+- **Accessible fallbacks.** Reduced motion gets a still version; phones, tablets and browsers without WebCodecs get a `<video>` version of the film; slow connections get one still per chapter.
+
+## Installation
+
+You need Node.js 20 or newer and npm. Chrome or Edge is the reference browser.
 
 ```bash
+git clone https://github.com/23f2003151/bm-fitness.git
+cd bm-fitness
 npm install
-npm run dev            # http://localhost:3000
-npm run build && npm run start
+npm run dev                       # http://localhost:3000
 ```
 
-Node 20 or newer.
+Production build:
 
-### Inquiry form
+```bash
+npm run build
+npm run start                     # http://localhost:3000
+```
 
-Without configuration the form validates and then says plainly that nothing was sent ("Demo mode"). To receive inquiries, set a webhook that accepts JSON (Zapier, Make, Formspree, a CRM):
+The built media (`public/media/`) are in the repository, so nothing else is needed to run the site. Rebuilding them (`npm run media`) also needs FFmpeg and Python 3 with OpenCV; the tests need Python 3 with Playwright (see Tests).
+
+### Settings
+
+| Setting | Where | Effect |
+|---|---|---|
+| `INQUIRY_WEBHOOK_URL` | environment | Where the inquiry form posts (JSON: Zapier, Make, Formspree, a CRM). Without it the form says plainly that nothing was sent ("Demo mode") |
+| `NEXT_PUBLIC_SITE_URL` | environment | Public URL, for correct social previews |
+| `NEXT_PUBLIC_PREMIUM_CURSOR=off` | environment, at build time | Removes the cursor trail |
+| `NEXT_PUBLIC_POINTER_MOTION=off` | environment, at build time | Removes all pointer motion |
+| `?cursor=off`, `?magnetic=off` | address bar | Turns the trail or the pointer motion off for one visit, to compare |
+| `?trace` | address bar | Exposes timing hooks for the benchmarks and tests |
+| `data/cursor.ts`, `data/motion.ts` | code | Every colour, distance, angle, duration and spring of the trail and the pointer motion |
 
 ```bash
 INQUIRY_WEBHOOK_URL=https://hooks.example.com/... npm run start
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to the public URL for correct social previews.
+## Architecture
 
-## How the film works
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigger and Lenis. The film player, the cursor trail and the pointer motion are written for this site with browser APIs only (WebCodecs, Canvas 2D, the Popover API, IntersectionObserver); none of them adds a dependency.
+
+| Folder | What is in it |
+|---|---|
+| `app/` | Pages (home, `/equipment/[slug]`), the inquiry API route, global styles, the layout that mounts the cursor trail and the pointer motion |
+| `components/cinematic/` | The pinned film section, its overlays, the chapter rail and the still versions |
+| `components/sections/`, `components/products/` | The sections after the film, the product drawer, spec tables, product videos |
+| `components/effects/` | `PremiumCursor` and `PointerMotionField`, which start the trail and the motion on desktops only |
+| `components/ui/` | Buttons (magnetic by default) and the scroll reveal |
+| `data/` | The film timeline (`showroom.json`, `cinematic.ts`), product copy, and the trail and motion settings |
+| `lib/` | `canvasFilm.ts` (WebCodecs player), `videoScrubber.ts` (`<video>` player), `experienceStore.ts` (scroll state), `champagneFlow.ts` (cursor trail), `pointerMotion.ts` (pointer motion), the inquiry handler |
+| `hooks/` | Media queries, reduced motion and the Film switch |
+| `scripts/` | The media build (master encode, frame index, pillar ghosting fix) |
+| `tests/` | Playwright tests, headed browser checks and the in-page benchmark |
+| `media-source/` | The original Google Flow clips, never modified |
+| `public/media/` | The films, posters and stills the site serves |
+
+**How the moving parts stay out of each other's way.** Each one has its own job and its own animation loop, and each loop stops when it has nothing to do:
+
+- The film draws on its own canvas from the scroll position.
+- The scroll reveals and the film overlays move their own elements and fade them.
+- The cursor trail draws on a small canvas in the browser's top layer that never takes input.
+- The pointer motion moves only elements whose position nothing else animates, or adds its offset on top of the other animation through a separate CSS property, so it never overwrites a reveal. It never touches the film canvas.
+
+### The film
 
 | File | Role |
 |---|---|
 | `data/showroom.json` | The timeline: chapters, when each machine is held in frame, still times, the portrait crop path |
-| `data/cinematic.ts` | Typed access to the timeline and media paths |
-| `lib/videoScrubber.ts` | Video playback logic: download, eased seeking, seek-time measurement |
-| `lib/experienceStore.ts` | Scroll orchestration state: time, chapter, mode; React re-renders only on chapter changes |
-| `components/cinematic/CinematicExperience.tsx` | Pinned section, ScrollTrigger, choosing landscape or portrait footage |
+| `data/cinematic.ts` | Typed timeline, media paths and the scroll pacing curve (`timeAt`, `progressAt`) |
+| `lib/canvasFilm.ts` | Desktop player: WebCodecs decodes the exact frame the scroll asks for and draws it on a canvas |
+| `lib/videoScrubber.ts` | `<video>` player for phones, tablets and browsers without WebCodecs |
+| `lib/experienceStore.ts` | Scroll state: time, chapter, hold phase, engine, mode; React re-renders only on chapter changes |
+| `components/cinematic/CinematicExperience.tsx` | Pinned section, ScrollTrigger, choosing the engine and file |
 | `components/cinematic/Overlays.tsx` | Hero, chapter panels, finale |
-| `components/cinematic/Hud.tsx` | Chapter rail, jump markers, skip, loading note |
+| `components/cinematic/Hud.tsx` | Chapter rail, film on/off switch, skip, scroll cue, loading note |
 | `components/cinematic/StillsLayer.tsx` | Still-frame fallback |
-| `components/cinematic/ReducedExperience.tsx` | Reduced-motion version |
+| `components/cinematic/ReducedExperience.tsx` | Still version (reduced motion, or film switched off) |
 
-- The section is 650 viewport heights of scroll plus one screen. ScrollTrigger maps that scroll to 0 to 50 seconds. Nothing autoplays.
-- The footage is downloaded once as a blob, so every seek after that is local. A requestAnimationFrame loop eases toward the scroll target and sets `currentTime` only when the previous seek has finished and the change is at least one frame, so fast scrolling never queues seeks. The loop sleeps when the target is reached or the section is off screen.
-- Until the footage has arrived, and on data-saver connections or devices whose median seek takes over 280 ms, the stage shows one still per chapter, cross-faded by scroll.
-- Landscape screens get the full-bleed 16:9 film with text in the frame's negative space. Portrait screens get a 4:5 window that pans to keep the athlete and machine in view, with the text in the black space beneath it. Short screens hide the longer copy.
-- Chapter markers on the rail and a Skip control are keyboard-accessible buttons. Reduced motion gets a static, poster-based version with no pinning and no video download.
+**Desktop playback.** The film is one MP4 (H.264, no B-frames, a keyframe every 8 frames) plus a frame index made at build time (`scripts/mp4_index.py`). The page fetches the MP4 once and slices each frame's bytes out of it as they arrive, so the film is usable from the start of the download. On every scroll update the GPU decoder is fed only the frames needed to reach the requested one (at most 8; when scrolling forward it continues from the last decoded frame), and the frame is drawn at the screen's device resolution with high-quality resampling. A `<video>` element cannot do this: it decodes a seek on its own schedule and paints it a few frames later.
 
-## Media
+**Pacing.** Scroll does not map to film time linearly. While a machine is held in frame and its copy is showing, the camera moves at 0.68 of its travelling speed per pixel scrolled, eased over 0.7 s, so the copy has time and the camera never lurches. The section is about 660 viewport heights of scroll. Lenis smooths the wheel (lerp 0.13) and there is no second layer of easing on the film.
 
-`MEDIA.md` lists every source and output, the boundary checks, the pillar ghosting fix and the encode settings. Rebuild with `npm run media` (needs FFmpeg and Python 3 with OpenCV).
+**Fallbacks.** Phones held upright get the 4:5 portrait cut and phones or tablets held sideways get a lighter 14 MB film, both through `<video>`, as before. If WebCodecs is missing or fails on a desktop, the same desktop film plays through `<video>`. Data-saver connections and devices whose video seeks are too slow get one still per chapter. If an earlier visit left a cut-off copy of the film in the browser cache, the player resumes the download with a Range request instead of stopping.
+
+**Motion.** Reduced motion (Windows: Settings > Accessibility > Visual effects > Animation effects) gets the still version, with a note explaining why and a Film switch to play it anyway. On desktop the rail has the same switch to turn the film off. The choice is remembered in the browser.
+
+### Champagne Flow cursor trail
+
+A fine ribbon of light follows the mouse on desktops: an ivory core, a soft champagne glow and a muted gold edge, tapering and fading over about a quarter to half a second (longer when the mouse moves fast). It brightens slightly over links and buttons, and a small ring marks a click. The native pointer is unchanged.
+
+| File | Role |
+|---|---|
+| `data/cursor.ts` | Every setting: colours, widths, opacities, lifetime, taper, strands, hover boost, ripple, buffer size, DPR cap |
+| `lib/champagneFlow.ts` | Drawing and input handling, no React |
+| `components/effects/PremiumCursor.tsx` | Mounts it once in `app/layout.tsx`, only where it should run |
+
+- Runs only with a mouse or trackpad that can hover. It is off on touch devices, with reduced motion, and when the film is switched off.
+- To switch it off: set `enabled: false` in `data/cursor.ts`, or set `NEXT_PUBLIC_PREMIUM_CURSOR=off` before building. Add `?cursor=off` to the address to compare without it for one visit. Nothing else depends on it.
+- It draws on its own transparent canvas with `pointer-events: none`, in the browser's top layer (a manual popover), so it also shows over the product drawer. It never takes clicks, scrolling, selection or dragging.
+- It pauses over form fields, for 1.2 s after typing in one, and while the mouse button is held to select text or drag. It clears when the pointer leaves the window or the window loses focus.
+- Cost: samples go into a fixed 48-point buffer; the animation loop runs only while the trail is visible and stops, hiding the canvas, once it has faded. On the owner's laptop one frame of drawing takes 0.2 to 0.3 ms (0.4 to 0.6 ms at the 95th percentile).
+
+`tests/cursor_check.py` checks the behaviour in a headed browser, and `tests/cursor_look.py` captures the trail mid-gesture for tuning.
+
+### Pointer motion
+
+On desktops the page answers the mouse in four quiet ways. All of them run from one shared mouse listener and one animation loop (`lib/pointerMotion.ts`), which stops as soon as everything has settled, so nothing animates while the mouse is still.
+
+| Effect | Marked with | What moves |
+|---|---|---|
+| Magnetic type | `data-magnetic="text"` (+ `data-strength`, px) | Headlines lean up to 6–10 px toward the pointer when it is over them or within 170 px, supporting copy up to 4 px, then spring back |
+| Overlay drift | `.depth` | The film's overlay copy drifts up to 7 × 4 px against the pointer, so it reads as a layer in front of the footage |
+| Magnetic buttons | `data-magnetic="button"` (every `Button` and `ButtonLink`; `magnetic={false}` opts out) | The pill moves up to 4 px and the label up to 7 px toward the pointer; the button's original footprint stays clickable |
+| Floating pictures | `data-float="frame"` / `"pan"`, `data-float-inner` | Product pictures move up to 6 px, tilt up to 2° and lift to 1.018 while the picture inside drifts the other way; full-width pictures only drift inside their frame |
+
+- Every distance, angle and spring is in `data/motion.ts`.
+- To switch it all off: set `enabled: false` there, or set `NEXT_PUBLIC_POINTER_MOTION=off` before building. Add `?magnetic=off` to the address to compare without it for one visit.
+- Off on touch devices, with reduced motion and with the film switched off. Mobile layouts are unchanged.
+- It never overwrites another animation. Text and buttons move through the CSS `translate` property, and only on elements whose own animation does not use it: a reveal that moves a parent, or animates `transform`, simply adds to it. Only picture frames that nothing else transforms get a `transform` of their own. The film canvas is never touched.
+- Elements are only measured while on screen, all measurements are read before anything is written, hidden chapter panels and anything behind an open drawer stay still.
+- A moving headline gets its own GPU layer while it moves (and loses it at rest), so moving it never repaints the type; once settled it sits on whole device pixels.
+- Cost on the owner's laptop (1920 × 1200, Chromium, integrated Radeon): the engine takes 0.2 ms a frame, 0.6 ms at the 95th percentile, while the film scrolls under a moving mouse. In six alternating benchmark pairs the film showed a median of 50.4 new frames a second with every effect on and 51.1 with only the cursor trail; scrolling the equipment section with the pointer over the pictures held 59.6–60.2 frames a second either way.
+
+`tests/motion_check.py` checks all of this in a headed browser.
+
+## Media and watermarks
+
+`MEDIA.md` lists every source and output, the boundary checks, the pillar ghosting fix, the encode settings and the watermark audit. Rebuild with `npm run media` (needs FFmpeg and Python 3 with OpenCV).
+
+The original Google Flow clips in `media-source/` are never modified; every file in `public/media/` is made from them. Google's visible marks (a four-pointed sparkle and, in three clips, a small "Veo" wordmark) are burned into the footage and are left exactly as Flow made them. No component or stylesheet adds or hides them.
 
 ## Tests
 
 ```bash
 npm run lint                                          # TypeScript
 npm run build && npm run start                        # in one terminal
-BASE_URL=http://localhost:3000 PW_CHANNEL=chrome npm run test:e2e
-python3 tests/screens.py http://localhost:3000        # screenshots, seek accuracy, console
-python3 tests/viewports.py http://localhost:3000      # 8 screen sizes
+npx playwright install chromium                       # once, or use PW_CHANNEL=msedge / chrome
+BASE_URL=http://localhost:3000 PW_CHANNEL=msedge npm run test:e2e
+python3 tests/screens.py http://localhost:3000        # screenshots, frame accuracy, console
+python3 tests/viewports.py http://localhost:3000      # 11 screen sizes, clipped headlines
 python3 tests/perf.py http://localhost:3000           # load metrics, throttled mobile
+python3 tests/cursor_check.py http://localhost:3000   # cursor trail behaviour (headed browser)
+python3 tests/motion_check.py http://localhost:3000   # pointer motion behaviour (headed browser)
 ```
 
-### Results on 21 Dec 2026 (production build)
+`tests/bench_inpage.js` measures how the film follows the wheel in a real browser: open `http://localhost:3000/?trace`, paste the file into the console, and it reports frames shown per second, how far the frame on screen trails the scroll, and wheel-to-footage delay. Set `window.__bmBenchPointer = true` first to sweep a fast mouse path at the same time. `tests/run_bench.py` runs it in headed Chrome. `tests/record_walkthrough.py` screen-records a walk through the film.
 
-- **Type check and build:** pass, no warnings.
-- **End-to-end:** 12 of 12 passed on desktop (1440×900) and Pixel 7. Scroll drives the footage forward and back, chapter markers jump and open the product drawer, Skip moves past the film, the form validates and reports demo mode, reduced motion downloads no footage, no horizontal overflow.
-- **Seek accuracy:** after settling, the displayed frame was within 0.04 s of the scroll target (under one frame at 24 fps) at all 8 chapters forward, 4 points in reverse, and after a burst of 14 random jumps, on desktop and mobile.
-- **Screen sizes:** 375×667, 390×844, 844×390, 768×1024, 1024×768, 1280×720, 1440×900 and 1920×1080: video mode on all, no horizontal overflow, no page errors.
-- **Console:** no errors or warnings; no failed requests.
+### Verification for v1.0.0-desktop (21 Dec 2026)
+
+In the cloud test browser (headed Chrome at 1920 × 1200, no GPU, production build):
+
+- **Build:** the type check and production build pass.
+- **End-to-end tests:** 14 of 16 pass, and the other 2 are desktop-only tests skipped on the phone profile.
+- **Film accuracy:** after settling, the frame on screen is within one film frame (0.017 s) of the scroll target at every chapter, going forward and in reverse, and after a burst of jumps.
+- **Screen sizes:** no horizontal overflow and no headline off screen at any of 11 sizes from 375 × 667 to 1920 × 1200.
+- **Errors:** no console errors and no failed requests.
+- **Cursor trail (`tests/cursor_check.py`):** it sits in the top layer and above the product drawer, and fades about 0.3 s after the mouse stops. It is paused over form fields, while typing and while selecting text, and is absent with reduced motion and on a touch phone.
+- **Pointer motion (`tests/motion_check.py`):**
+  - The hero headline leans 7–8 px toward the mouse and chapter headings 6 px, and both return to rest. Nothing animates while the mouse is still.
+  - Magnetic buttons keep all 13 sampled points of their original footprint clickable.
+  - Pictures float and tilt about 1.4°, also inside the drawer, while the page behind stays still.
+  - The scroll reveals and the form still work, and the motion is absent with reduced motion and on a touch phone.
+
+On the owner's laptop, with fast mouse movement while scrolling the film, the film showed a median of 50.4 new frames a second with every effect on and 51.1 with only the cursor trail (six alternating pairs), with the frame on screen one display frame (17 ms) behind the scroll.
+
+### Results on 21 Dec 2026 (film player)
+
+On the owner's laptop (Claude desktop browser pane, Chromium 156, AMD Radeon through Direct3D 11, 1.25 display scaling, 60 Hz, `next dev`), median of six gestures (trackpad swipe, wheel notches, fast fling, each down and up):
+
+| | Before (`<video>` seeking) | After (canvas player) |
+|---|---|---|
+| New footage frames shown per second while scrolling | 35 (15 to 41) | 55 (35 to 58) at 1440×900; 54 to 57 at 1920×1200 |
+| Frame on screen trails the scroll by | 92 ms (83 to 150) | 17 ms, one display frame |
+| Wheel to footage, half the gesture covered | 292 ms (246 to 338) | 139 ms (99 to 271) |
+| Last wheel input to exact final frame | 0.72 to 1.13 s | 0.43 to 0.78 s |
+| Longest gap between animation frames (p95) | 17 ms | 17 ms |
+
+WebCodecs on that laptop decodes the 720p film at 455 frames per second and reaches any frame in 6 ms (median, 10 ms p95).
+
+In the cloud test browser (headed Chrome, no GPU, production build): type check and build pass; 14 of 16 end-to-end tests pass and 2 are skipped by design on the phone profile; after settling, the frame on screen is within 0.017 s of the scroll target at every chapter forward, in reverse and after a burst of jumps; no horizontal overflow and no headline line off screen at 1366×768, 1440×900, 1536×864, 1920×1080, 1920×1200, 1280×720, 1024×768, 375×667, 390×844, 844×390 and 768×1024; no console errors or failed requests.
 
 | Metric | Desktop, no throttling | Mobile, Slow 4G + 4× CPU |
 |---|---|---|
-| Largest contentful paint | 0.34 s | 1.29 s |
-| Layout shift (CLS) | 0.019 | 0 |
-| JavaScript | 214 KB | 214 KB |
-| Footage downloaded | 14.1 MB | 5.4 MB |
-| Footage scrubbable after | 1.5 s (local server) | 31 s; stills are shown until then |
+| Largest contentful paint | 0.22 s | 1.16 s |
+| Layout shift (CLS) | 0.016 | 0 |
+| JavaScript | 218 KB | 218 KB |
+| Film downloaded | 33.3 MB | 5.4 MB |
 
-Scroll frame rate was not measured: the test machine has no GPU, so a number from it would not reflect a real laptop or phone. Check scrubbing by hand on an iPhone in Safari before launch.
+## Deploying (not done yet)
 
-## Deploy to Vercel
+This version has not been deployed. When it is, on Vercel:
 
-1. Import the GitHub repository in Vercel. The defaults (Next.js, `npm run build`) work as they are.
+
+1. Import the GitHub repository. The defaults (Next.js, `npm run build`) work as they are.
 2. Add `INQUIRY_WEBHOOK_URL` and `NEXT_PUBLIC_SITE_URL` under Project Settings, Environment Variables.
 
 `public/media/` is served with a one-year immutable cache header. Rename a file when its content changes.
 
 ## Known limitations
 
-- On a slow connection the footage takes time to arrive (31 s for the portrait file on Slow 4G); visitors see chapter stills until then. A lighter portrait encode would shorten this at some cost to sharpness.
-- Product copy describes only what the footage shows. There are no specifications, prices or feature claims until verified ones are supplied.
-- No on-image hotspots: the camera is moving in every chapter, so a hotspot pinned to a machine would drift.
-- The inquiry form needs a webhook to deliver messages.
+- **Desktop first.** This version is approved for desktop. Phones and tablets get the earlier portrait and landscape `<video>` film and layouts, with no further optimisation yet. The cursor trail and the pointer motion only run with a mouse or trackpad, by design.
+- **Browsers.** Tested in Chromium: Chrome, Edge and the Claude desktop browser. Firefox and Safari have not been tested. Without WebCodecs the desktop film falls back to `<video>`, which seeks more slowly, and without the Popover API the cursor trail cannot show above the product drawer.
+- **Visible watermarks.** Google Flow's sparkle and "Veo" marks show in the footage, posters, stills and product pictures. There is no watermark-free version of these files; Flow's watermark switch only affects new generations and, for accounts in India, needs Google AI Ultra (see `MEDIA.md`).
+- **Resolution.** The source footage is 1280×720 at about 3 Mbps. On a 1920×1200 screen it is enlarged 1.67 times; better resampling and a cleaner encode help, but they cannot add detail the clips do not have. Sharper footage needs higher-resolution source clips.
+- **File size.** The desktop film is 33 MB. That is fine locally; on a slow connection the film arrives in order from the start and later chapters show stills until their part has downloaded.
+- **Slow phones.** On a phone over Slow 4G the portrait file takes about 31 s to arrive; visitors see chapter stills until then.
+- **Product copy.** It describes only what the footage shows. There are no specifications, prices or feature claims until verified ones are supplied.
+- **Hotspots.** There are none on the images: the camera is moving in every chapter, so a hotspot pinned to a machine would drift.
+- **Inquiry form.** It needs a webhook to deliver messages.
+- **Performance figures.** They come from simulated mouse and wheel input on one laptop, and vary by about ±5 frames a second between sessions; compare runs from the same session.

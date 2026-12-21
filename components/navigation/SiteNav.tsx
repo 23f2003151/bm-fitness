@@ -56,7 +56,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
     }
     // transparent while over the film, solid once the film has scrolled away
     const film = document.getElementById("experience");
-    const onScroll = () => setSolid(!film || film.getBoundingClientRect().bottom < 56);
+    const onScroll = () => setSolid(!film || film.getBoundingClientRect().bottom < 64);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -84,7 +84,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
     if (!home) return;
     e.preventDefault();
     setOpen(false);
-    scrollTo(`#${id}`, { offset: id === "experience" ? 0 : -56 });
+    scrollTo(`#${id}`, { offset: id === "experience" ? 0 : -64 });
   };
 
   return (
@@ -93,18 +93,18 @@ export function SiteNav({ home = true }: { home?: boolean }) {
         solid ? "bg-night/90 shadow-[0_1px_0_var(--color-rule)] backdrop-blur-md" : "bg-transparent"
       }`}
     >
-      <nav className="mx-auto flex h-14 items-center justify-between px-4 md:px-5" aria-label="Main">
+      <nav className="mx-auto flex h-14 items-center justify-between px-4 md:h-16 md:px-[var(--gutter)]" aria-label="Main">
         <Link href="/" aria-label="BM Fitness home" onClick={go("experience")}>
           <Logo />
         </Link>
-        <ul className="hidden items-center gap-8 md:flex">
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex">
           {NAV.map((n) => (
             <li key={n.id}>
               <a
                 href={home ? `#${n.id}` : `/#${n.id}`}
                 onClick={go(n.id)}
                 aria-current={active === n.id ? "true" : undefined}
-                className="group relative inline-flex items-center gap-2 py-2 text-[13px] font-medium text-ivory/70 transition-colors hover:text-ivory aria-[current]:text-ivory"
+                className="group relative inline-flex items-center gap-2 py-2 font-display text-[14px] font-medium uppercase tracking-[0.14em] text-ivory/75 transition-colors duration-300 hover:text-ivory aria-[current]:text-ivory"
               >
                 <span
                   className={`size-1.5 rotate-45 bg-champagne transition-[opacity,transform] duration-500 ${

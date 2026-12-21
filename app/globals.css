@@ -26,6 +26,10 @@
 @custom-variant short-portrait (@media (orientation: portrait) and (max-height: 720px));
 
 @layer base {
+  :root {
+    /* page gutter shared by the nav, the film's copy and the chapter rail */
+    --gutter: clamp(20px, 4.2vw, 84px);
+  }
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
@@ -79,16 +83,45 @@
   .num {
     font-variant-numeric: tabular-nums;
   }
-  /* masked line reveal: wrap each line in .mask > .mask-line */
+  /* overlay copy drifts slightly against the mouse: lib/pointerMotion.ts sets its
+     `translate` (not `transform`), with a spring, on desktops only */
+  .depth {
+    will-change: translate;
+  }
+  /* magnetic buttons (lib/pointerMotion.ts): the pill and its label are drawn toward
+     the pointer through --mag-x/--mag-y. The ::after moves the other way, so the
+     button's original footprint stays clickable wherever the pill has moved to */
+  [data-magnetic="button"] {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  }
+  [data-magnetic="button"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    translate: calc(var(--mag-x, 0px) * -1) calc(var(--mag-y, 0px) * -1);
+  }
+  /* small copy over footage: a soft dark shadow, not a glow, keeps it readable on bright frames */
+  .legible {
+    text-shadow: 0 1px 2px rgba(11, 11, 10, 0.55), 0 0 18px rgba(11, 11, 10, 0.35);
+  }
+  /* masked line reveal: wrap each line in .mask > .mask-line. The mask clips
+     only above and below the line (clip-path, not overflow), so a long line can
+     never lose its last letters sideways */
   .mask {
     display: block;
-    overflow: hidden;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+    clip-path: inset(-0.02em -100vw -0.1em -100vw);
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
   }
   .mask-line {
     display: block;
     will-change: transform;
+  }
+  @media (min-width: 768px) {
+    .mask-line {
+      white-space: nowrap;
+    }
   }
   .link-underline {
     background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
@@ -98,6 +131,32 @@
   .link-underline:focus-visible {
     background-size: 100% 1px;
   }
+}
+
+/* Champagne Flow cursor trail canvas (components/effects/PremiumCursor.tsx). It sits in
+   the top layer as a manual popover; these rules undo the popover's default box. */
+/* a small tile moved by transform to wherever the trail is (see lib/champagneFlow.ts); its size is set from JS */
+.champagne-flow {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 640px;
+  height: 640px;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2147483647;
+  transform: translate3d(-100000px, -100000px, 0);
+  will-change: transform;
+  contain: strict;
+}
+.champagne-flow::backdrop {
+  display: none;
 }
 
 @keyframes fadeUp {
@@ -112,7 +171,7 @@
 }
 @keyframes rise {
   from {
-    transform: translateY(108%);
+    transform: translateY(118%);
   }
   to {
     transform: none;
@@ -123,9 +182,29 @@
   animation: rise 1.3s var(--ease-out-expo) both;
   animation-delay: calc(0.2s + var(--i, 0) * 0.11s);
 }
+@keyframes drawRule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.hero-in [data-rule] {
+  animation: drawRule 1.4s var(--ease-out-expo) both;
+  animation-delay: 0.55s;
+}
 .hero-in [data-fade] {
   animation: fadeUp 1.1s var(--ease-out-expo) both;
   animation-delay: calc(0.65s + var(--i, 0) * 0.12s);
+}
+@keyframes hintX {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
 }
 @keyframes hint {
   0% {
@@ -136,12 +215,21 @@
   }
 }
 
+/* reduced motion: the system setting, unless the visitor turned the film on;
+   or the visitor turned it off on the page */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion="on"]) *,
+  html:not([data-motion="on"]) *::before,
+  html:not([data-motion="on"]) *::after {
     animation-duration: 0.001ms !important;
     animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
   }
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0s !important;
+  transition-duration: 0.001ms !important;
 }

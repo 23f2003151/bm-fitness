@@ -6,6 +6,8 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ProductDrawerProvider } from "@/components/products/ProductDrawer";
+import { PremiumCursor } from "@/components/effects/PremiumCursor";
+import { PointerMotionField } from "@/components/effects/PointerMotionField";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -26,7 +28,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* apply the visitor's film on/off choice before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var m=localStorage.getItem("bm:motion");if(m==="on"||m==="off")document.documentElement.dataset.motion=m}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <a
           href="#main"
@@ -37,6 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll>
           <ProductDrawerProvider>{children}</ProductDrawerProvider>
         </SmoothScroll>
+        <PremiumCursor />
+        <PointerMotionField />
       </body>
     </html>
   );

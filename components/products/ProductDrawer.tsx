@@ -76,10 +76,14 @@ export function ProductDrawerProvider({ children }: { children: ReactNode }) {
         aria-labelledby="drawer-title"
         className="m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-ivory backdrop:bg-transparent"
       >
-        <div className={`fixed inset-0 bg-night/70 transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`} onClick={close} aria-hidden />
+        <div
+          className={`fixed inset-0 bg-night/70 transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`}
+          onClick={close}
+          aria-hidden
+        />
         {product && (
           <aside
-            className={`fixed inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto bg-coal shadow-[0_0_0_1px_var(--color-rule)] transition-transform duration-500 ease-[var(--ease-out-expo)] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[560px] ${
+            className={`fixed inset-x-0 bottom-0 max-h-[92svh] overflow-y-auto bg-coal shadow-[0_0_0_1px_var(--color-rule)] transition-transform duration-700 ease-[var(--ease-out-expo)] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[560px] xl:w-[620px] ${
               shown ? "translate-x-0 translate-y-0" : "translate-y-full md:translate-x-full md:translate-y-0"
             }`}
           >
@@ -95,24 +99,35 @@ export function ProductDrawerProvider({ children }: { children: ReactNode }) {
                 <X className="size-4" strokeWidth={1.75} />
               </button>
             </div>
-            <div className="relative aspect-[16/9] w-full bg-graphite">
-              {product.detail ? (
-                <DetailVideo src={product.detail.video} poster={product.detail.poster} label={`${product.name} in use`} />
-              ) : (
-                <Image src={stillFor(product)} alt={`${product.name} in the BM Fitness showroom`} fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover" />
-              )}
+            {/* the picture settles from a slight zoom and the text follows, once the panel has arrived */}
+            <div data-float="frame" className="relative aspect-[16/9] w-full overflow-hidden bg-graphite">
+              <div
+                className={`absolute inset-0 transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] ${shown ? "scale-100" : "scale-[1.08]"}`}
+              >
+                {product.detail ? (
+                  <DetailVideo src={product.detail.video} poster={product.detail.poster} label={`${product.name} in use`} />
+                ) : (
+                  <Image
+                    src={stillFor(product)}
+                    alt={`${product.name} in the BM Fitness showroom`}
+                    fill
+                    sizes="(min-width: 1280px) 620px, (min-width: 768px) 560px, 100vw"
+                    className="object-cover"
+                  />
+                )}
+              </div>
             </div>
-            <div className="space-y-8 px-6 pb-10 pt-8">
+            <div
+              className={`space-y-8 px-6 pb-10 pt-8 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] md:px-8 ${shown ? "translate-y-0 opacity-100 delay-200" : "translate-y-4 opacity-0"}`}
+            >
               <div>
-                <h2 id="drawer-title" className="display text-[56px]">
+                <h2 id="drawer-title" data-magnetic="text" data-strength="8" className="display text-[56px] leading-[0.9]">
                   {product.name}
                 </h2>
                 <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-stone">{product.description}</p>
               </div>
               <SpecTable rows={product.highlights} />
-              <p className="text-[13px] leading-relaxed text-ash">
-                Ask us for specifications, finishes and pricing.
-              </p>
+              <p className="text-[13px] leading-relaxed text-ash">Ask us for specifications, finishes and pricing.</p>
               <div className="flex flex-wrap items-center gap-5">
                 <Button variant="champagne" onClick={enquire}>
                   Enquire about this
