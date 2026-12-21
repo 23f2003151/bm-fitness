@@ -36,6 +36,8 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
+    ".media-work",
+    "_to_delete",
     "node_modules",
     "tests"
   ]
