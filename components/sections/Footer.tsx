@@ -4,21 +4,21 @@ import { products } from "@/data/products";
 
 export function Footer() {
   return (
-    <footer className="bg-white">
+    <footer className="border-t border-rule bg-night">
       <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-20 md:px-10">
-        <div className="grid gap-12 border-b border-line pb-16 md:grid-cols-12">
+        <div className="grid gap-12 border-b border-rule pb-16 md:grid-cols-12">
           <div className="md:col-span-5">
             <Logo />
-            <p className="mt-6 max-w-[34ch] text-[14px] leading-relaxed text-mute">
+            <p className="mt-6 max-w-[34ch] text-[14px] leading-relaxed text-stone">
               Precision-built strength equipment, shown in a private showroom by appointment.
             </p>
           </div>
           <nav aria-label="Equipment" className="md:col-span-3">
-            <p className="label text-mute">Equipment</p>
+            <p className="label text-ash">Equipment</p>
             <ul className="mt-5 space-y-3">
               {products.map((p) => (
                 <li key={p.slug}>
-                  <Link href={`/equipment/${p.slug}`} className="link-underline text-[14px]">
+                  <Link href={`/equipment/${p.slug}`} className="link-underline text-[14px] text-ivory/85 hover:text-ivory">
                     {p.name}
                   </Link>
                 </li>
@@ -26,7 +26,7 @@ export function Footer() {
             </ul>
           </nav>
           <nav aria-label="Site" className="md:col-span-2">
-            <p className="label text-mute">Site</p>
+            <p className="label text-ash">Site</p>
             <ul className="mt-5 space-y-3 text-[14px]">
               {[
                 ["/#experience", "Experience"],
@@ -35,7 +35,7 @@ export function Footer() {
                 ["/#contact", "Contact"],
               ].map(([h, l]) => (
                 <li key={h}>
-                  <a href={h} className="link-underline">
+                  <a href={h} className="link-underline text-ivory/85 hover:text-ivory">
                     {l}
                   </a>
                 </li>
@@ -43,19 +43,19 @@ export function Footer() {
             </ul>
           </nav>
           <div className="md:col-span-2">
-            <p className="label text-mute">Showroom</p>
-            <p className="mt-5 text-[14px] leading-relaxed">By appointment</p>
-            <a href="/#contact" className="link-underline mt-3 inline-block text-[14px] text-signal">
+            <p className="label text-ash">Showroom</p>
+            <p className="mt-5 text-[14px] leading-relaxed text-ivory/85">By appointment</p>
+            <a href="/#contact" className="link-underline mt-3 inline-block text-[14px] text-champagne">
               Book a visit
             </a>
           </div>
         </div>
-        <div className="flex flex-col gap-3 pt-8 text-[12px] text-mute md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-3 pt-8 text-[12px] text-ash md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} BM Fitness. All rights reserved.</p>
-          <p>Showroom imagery is pre-visualisation and AI-generated. Specifications marked as sample are illustrative.</p>
+          <p>The showroom film and product imagery are AI-generated with Google Flow.</p>
         </div>
       </div>
-      <p aria-hidden className="display select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center text-[22vw] leading-[0.78] text-paper">
+      <p aria-hidden className="display select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center text-[22vw] leading-[0.8] text-coal">
         BM Fitness
       </p>
     </footer>

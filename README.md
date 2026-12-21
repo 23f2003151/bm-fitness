@@ -1,20 +1,8 @@
 # BM Fitness: cinematic showroom website
 
-A scroll-driven walk through one showroom room, station by station, followed by a white product lab, the equipment collection, brand sections and a working inquiry form.
+A scroll-controlled walk through the BM Fitness showroom. Scrolling moves the camera through 50 seconds of Google Flow footage, forward and backward; each machine's information appears while it is in frame. After the film come the stations, the equipment collection, About, Engineering, a showroom visit section, a working inquiry form and the footer.
 
-Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigger and Lenis. The cinematic part is a canvas image-sequence renderer, not an autoplay video.
-
-## Current state (17 Dec 2026)
-
-| Part | State |
-|---|---|
-| Site, scroll engine, sections, product drawer, product pages, inquiry form | Done and tested |
-| Cinematic frames | **Previs.** Greybox frames rendered from a 3D model of the room by `scripts/make_placeholders.py`. They fix the camera path, station positions and overlay timing |
-| Higgsfield footage | **Pending.** The Higgsfield account had 0 credits. The shot list, prompts and budget are in `ASSET_MANIFEST.md`; the frame pipeline is ready (`npm run frames`) |
-| Product turntables | Previs renders of the same models, scrubbed by drag. Labelled "Previs model" |
-| Product copy and sample specs | Draft copy for BM Fitness to review. Every number is labelled "Sample data" |
-
-A "Previs · final footage pending" badge shows on the stage until every scene has real footage.
+Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigger and Lenis. No dependencies were added for the video work.
 
 ## Run it
 
@@ -24,11 +12,11 @@ npm run dev            # http://localhost:3000
 npm run build && npm run start
 ```
 
-Node 20 or newer. FFmpeg is only needed to process new footage.
+Node 20 or newer.
 
 ### Inquiry form
 
-Without configuration the form validates and then says plainly that nothing was sent ("Demo mode"). To receive inquiries, set a webhook that accepts JSON (Zapier, Make, Formspree, your CRM):
+Without configuration the form validates and then says plainly that nothing was sent ("Demo mode"). To receive inquiries, set a webhook that accepts JSON (Zapier, Make, Formspree, a CRM):
 
 ```bash
 INQUIRY_WEBHOOK_URL=https://hooks.example.com/... npm run start
@@ -36,79 +24,69 @@ INQUIRY_WEBHOOK_URL=https://hooks.example.com/... npm run start
 
 Set `NEXT_PUBLIC_SITE_URL` to the public URL for correct social previews.
 
-## Deploy to Vercel
-
-1. Push this folder to a GitHub repository.
-2. Import the repository in Vercel. The defaults (Next.js, `npm run build`) work as they are.
-3. Add `INQUIRY_WEBHOOK_URL` and `NEXT_PUBLIC_SITE_URL` under Project Settings, Environment Variables.
-
-Frame sequences are served from `public/` with a one-year immutable cache header (`next.config.ts`). Rename a sequence folder when its frames change.
-
-## How the cinematic engine works
+## How the film works
 
 | File | Role |
 |---|---|
-| `data/scenes.ts` | Six scenes, their scroll weight, travel share and card side |
-| `data/sequences.json` | Frame counts per scene and variant, written by the scripts |
-| `lib/sequenceEngine.ts` | Loads, caches and draws frames on one canvas |
-| `lib/experienceStore.ts` | Scroll progress to scene and phase; React only re-renders on scene or phase change |
-| `components/cinematic/*` | Pinned stage, hero, station cards, finale, HUD, loader, reduced-motion version |
+| `data/showroom.json` | The timeline: chapters, when each machine is held in frame, still times, the portrait crop path |
+| `data/cinematic.ts` | Typed access to the timeline and media paths |
+| `lib/videoScrubber.ts` | Video playback logic: download, eased seeking, seek-time measurement |
+| `lib/experienceStore.ts` | Scroll orchestration state: time, chapter, mode; React re-renders only on chapter changes |
+| `components/cinematic/CinematicExperience.tsx` | Pinned section, ScrollTrigger, choosing landscape or portrait footage |
+| `components/cinematic/Overlays.tsx` | Hero, chapter panels, finale |
+| `components/cinematic/Hud.tsx` | Chapter rail, jump markers, skip, loading note |
+| `components/cinematic/StillsLayer.tsx` | Still-frame fallback |
+| `components/cinematic/ReducedExperience.tsx` | Reduced-motion version |
 
-- The section is `totalWeight × 88svh` tall with a sticky stage. ScrollTrigger maps its scroll to 0..1, and `locate()` turns that into a scene and local progress.
-- Frames load coarse to fine around the playhead (every 8th, 4th, 2nd, then every frame) for the current scene and its neighbours. The renderer shows the nearest decoded frame, so fast scrolls never go blank.
-- Adjacent frames are blended by the fractional position, so 20 fps footage scrubs smoothly.
-- Memory is bounded: at most 320 desktop or 220 mobile frames are kept, and scenes far from the playhead are evicted first.
-- Portrait screens load a separate 4:5 set (`/m`); the engine rebuilds itself if the orientation flips.
-- "Ready" means the hero can be scrubbed coarsely. The loader shows that real count, not a timer.
-- `prefers-reduced-motion` gets a static version with the same keyframes and product content, and no smooth scrolling.
+- The section is 650 viewport heights of scroll plus one screen. ScrollTrigger maps that scroll to 0 to 50 seconds. Nothing autoplays.
+- The footage is downloaded once as a blob, so every seek after that is local. A requestAnimationFrame loop eases toward the scroll target and sets `currentTime` only when the previous seek has finished and the change is at least one frame, so fast scrolling never queues seeks. The loop sleeps when the target is reached or the section is off screen.
+- Until the footage has arrived, and on data-saver connections or devices whose median seek takes over 280 ms, the stage shows one still per chapter, cross-faded by scroll.
+- Landscape screens get the full-bleed 16:9 film with text in the frame's negative space. Portrait screens get a 4:5 window that pans to keep the athlete and machine in view, with the text in the black space beneath it. Short screens hide the longer copy.
+- Chapter markers on the rail and a Skip control are keyboard-accessible buttons. Reduced motion gets a static, poster-based version with no pinning and no video download.
 
-## Adding the Higgsfield footage
+## Media
 
-1. Generate the stills and clips in `ASSET_MANIFEST.md` (K0 first, then K1 to K4 with K0 as reference, then the character sheet, then 480p drafts, then 1080p finals of approved drafts).
-2. Save the final MP4s to `assets/clips/`.
-3. Run the `npm run frames` commands listed in the manifest. They write the frames, posters, frame counts and measured travel share.
-4. Replace `public/images/stations/*` and `public/turntables/*` with the generated product images or orbit frames, then change the "Previs model" label in `components/products/Turntable.tsx`.
+`MEDIA.md` lists every source and output, the boundary checks, the pillar ghosting fix and the encode settings. Rebuild with `npm run media` (needs FFmpeg and Python 3 with OpenCV).
 
 ## Tests
 
 ```bash
-npm run build && npm run start          # in one terminal
+npm run lint                                          # TypeScript
+npm run build && npm run start                        # in one terminal
 BASE_URL=http://localhost:3000 PW_CHANNEL=chrome npm run test:e2e
-python3 tests/screens.py http://localhost:3000   # screenshots of every scene and section
-python3 tests/perf.py http://localhost:3000      # load metrics with throttling
+python3 tests/screens.py http://localhost:3000        # screenshots, seek accuracy, console
+python3 tests/viewports.py http://localhost:3000      # 8 screen sizes
+python3 tests/perf.py http://localhost:3000           # load metrics, throttled mobile
 ```
 
-### Results on 17 Dec 2026 (production build, previs frames)
+### Results on 21 Dec 2026 (production build)
 
-End-to-end: 8 of 8 passed (desktop 1440×900 and Pixel 7): frames follow scroll, drawer opens and closes with Escape, form validates and reports demo mode, no horizontal overflow. Screenshot pass: 0 console errors, 0 failed requests at both sizes.
+- **Type check and build:** pass, no warnings.
+- **End-to-end:** 12 of 12 passed on desktop (1440×900) and Pixel 7. Scroll drives the footage forward and back, chapter markers jump and open the product drawer, Skip moves past the film, the form validates and reports demo mode, reduced motion downloads no footage, no horizontal overflow.
+- **Seek accuracy:** after settling, the displayed frame was within 0.04 s of the scroll target (under one frame at 24 fps) at all 8 chapters forward, 4 points in reverse, and after a burst of 14 random jumps, on desktop and mobile.
+- **Screen sizes:** 375×667, 390×844, 844×390, 768×1024, 1024×768, 1280×720, 1440×900 and 1920×1080: video mode on all, no horizontal overflow, no page errors.
+- **Console:** no errors or warnings; no failed requests.
 
 | Metric | Desktop, no throttling | Mobile, Slow 4G + 4× CPU |
 |---|---|---|
-| LCP | 0.24 s | 0.85 s |
-| CLS | 0 | 0.0001 |
-| JavaScript | 215 KB | 215 KB |
-| First scene scrubbable | 0.9 s | 5.7 s |
+| Largest contentful paint | 0.34 s | 1.29 s |
+| Layout shift (CLS) | 0.019 | 0 |
+| JavaScript | 214 KB | 214 KB |
+| Footage downloaded | 14.1 MB | 5.4 MB |
+| Footage scrubbable after | 1.5 s (local server) | 31 s; stills are shown until then |
 
-Previs frames are small (about 10 to 20 KB each). Real footage frames will be roughly 40 to 90 KB, so expect the "first scene scrubbable" time to grow; re-run `tests/perf.py` after adding footage. Scroll frame rate was not measured: the test machine has no GPU, so any number from it would not reflect a real laptop or phone.
+Scroll frame rate was not measured: the test machine has no GPU, so a number from it would not reflect a real laptop or phone. Check scrubbing by hand on an iPhone in Safari before launch.
 
-## Project layout
+## Deploy to Vercel
 
-```
-app/                 layout, home page, equipment/[slug] pages, api/inquiry
-components/          navigation, cinematic, products, sections, ui
-data/                products.ts, scenes.ts, sequences.json
-hooks/useMedia.ts    reduced motion, portrait, fine pointer
-lib/                 sequenceEngine, experienceStore, inquiry validation
-public/              sequences, posters, turntables, images/stations
-scripts/             make_placeholders.py (previs), extract-frames.mjs (footage)
-tests/               Playwright spec, screenshot and performance scripts
-ENVIRONMENT_BIBLE.md the one room every shot must match
-ASSET_MANIFEST.md    shot list, prompts, budget, status
-```
+1. Import the GitHub repository in Vercel. The defaults (Next.js, `npm run build`) work as they are.
+2. Add `INQUIRY_WEBHOOK_URL` and `NEXT_PUBLIC_SITE_URL` under Project Settings, Environment Variables.
+
+`public/media/` is served with a one-year immutable cache header. Rename a file when its content changes.
 
 ## Known limitations
 
-- No photoreal footage yet, so the experience reads as previs. This is the single biggest gap against the reference reel.
-- Product specifications are illustrative until real ones are supplied.
-- No 3D mesh viewer: the turntable scrubs rendered frames and says so. A React Three Fiber viewer makes sense once real product models exist.
+- On a slow connection the footage takes time to arrive (31 s for the portrait file on Slow 4G); visitors see chapter stills until then. A lighter portrait encode would shorten this at some cost to sharpness.
+- Product copy describes only what the footage shows. There are no specifications, prices or feature claims until verified ones are supplied.
+- No on-image hotspots: the camera is moving in every chapter, so a hotspot pinned to a machine would drift.
 - The inquiry form needs a webhook to deliver messages.

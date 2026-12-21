@@ -1,0 +1,179 @@
+{
+  "_note": "Timeline of the 50-second showroom master, in seconds of master time. Measured from the footage (see MEDIA.md). Read by data/cinematic.ts and scripts/build_media.py.",
+  "fps": 24,
+  "clips": [
+    {
+      "file": "01-02-showroom-cable-trainer.mp4",
+      "start": 0,
+      "duration": 16.0
+    },
+    {
+      "file": "03-04-cardio-strength.mp4",
+      "start": 16.0,
+      "duration": 18.0
+    },
+    {
+      "file": "05-06-strength-press-finale.mp4",
+      "start": 34.0,
+      "duration": 16.0,
+      "fix": "pillar-ghost"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "entrance",
+      "label": "The floor",
+      "start": 0,
+      "end": 7.6,
+      "still": 0
+    },
+    {
+      "id": "cable",
+      "label": "Cable training",
+      "start": 7.6,
+      "end": 18.0,
+      "hold": [
+        10.0,
+        16.8
+      ],
+      "still": 13.2,
+      "product": "ai-cable-trainer",
+      "side": "left"
+    },
+    {
+      "id": "cardio",
+      "label": "Cardio",
+      "start": 18.0,
+      "end": 25.0,
+      "hold": [
+        19.6,
+        24.3
+      ],
+      "still": 21.5,
+      "product": "performance-runner",
+      "side": "right"
+    },
+    {
+      "id": "squat",
+      "label": "Strength",
+      "start": 25.0,
+      "end": 35.4,
+      "hold": [
+        26.2,
+        34.8
+      ],
+      "still": 30.4,
+      "product": "smart-squat-rack",
+      "side": "left"
+    },
+    {
+      "id": "pillar",
+      "label": "Through the floor",
+      "start": 35.4,
+      "end": 38.2,
+      "still": 35.2
+    },
+    {
+      "id": "press",
+      "label": "Press",
+      "start": 38.2,
+      "end": 45.5,
+      "hold": [
+        38.8,
+        44.8
+      ],
+      "still": 41.6,
+      "product": "precision-chest-press",
+      "side": "left"
+    },
+    {
+      "id": "finale",
+      "label": "The showroom",
+      "start": 45.5,
+      "end": 50.0,
+      "hold": [
+        46.6,
+        50.0
+      ],
+      "still": 49.9
+    }
+  ],
+  "portraitFocus": {
+    "_note": "Centre of the 4:5 portrait crop, in source pixels of the 1280-wide frame, over master time.",
+    "width": 576,
+    "keys": [
+      [
+        0,
+        640
+      ],
+      [
+        7,
+        760
+      ],
+      [
+        8.5,
+        560
+      ],
+      [
+        10.5,
+        700
+      ],
+      [
+        12,
+        800
+      ],
+      [
+        17,
+        800
+      ],
+      [
+        18.5,
+        720
+      ],
+      [
+        20.5,
+        620
+      ],
+      [
+        24.3,
+        360
+      ],
+      [
+        25.2,
+        700
+      ],
+      [
+        26,
+        860
+      ],
+      [
+        28,
+        740
+      ],
+      [
+        34,
+        640
+      ],
+      [
+        35.2,
+        520
+      ],
+      [
+        37.6,
+        1000
+      ],
+      [
+        42,
+        960
+      ],
+      [
+        45,
+        880
+      ],
+      [
+        50,
+        720
+      ]
+    ]
+  }
+}

@@ -3,17 +3,17 @@ import { ArrowUpRight } from "lucide-react";
 import { forwardRef, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { useFinePointer } from "@/hooks/useMedia";
 
-type Variant = "signal" | "ink" | "outline" | "light";
+type Variant = "champagne" | "ivory" | "outline" | "ghost";
 type Size = "sm" | "md";
 
 const styles: Record<Variant, string> = {
-  signal: "bg-signal text-white hover:bg-[#e84900]",
-  ink: "bg-ink text-white hover:bg-char",
-  outline: "border border-ink/80 text-ink hover:bg-ink hover:text-white",
-  light: "bg-white text-ink shadow-[0_0_0_1px_var(--color-line)] hover:shadow-[0_0_0_1px_var(--color-ink)]",
+  champagne: "bg-champagne text-night hover:bg-champagne-hi",
+  ivory: "bg-ivory text-night hover:bg-white",
+  outline: "text-ivory shadow-[inset_0_0_0_1px_var(--color-rule-strong)] hover:shadow-[inset_0_0_0_1px_var(--color-champagne)] hover:text-champagne-hi",
+  ghost: "text-ivory hover:text-champagne-hi",
 };
 
-export function buttonClass(variant: Variant = "ink", size: Size = "md", extra = "") {
+export function buttonClass(variant: Variant = "outline", size: Size = "md", extra = "") {
   const pad = size === "sm" ? "h-9 px-4 text-[13px]" : "h-12 px-6 text-[14px]";
   return `group relative inline-flex select-none items-center justify-center gap-2 rounded-full font-medium tracking-[-0.005em] transition-[background-color,color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] disabled:cursor-not-allowed disabled:opacity-50 ${pad} ${styles[variant]} ${extra}`;
 }
@@ -37,7 +37,7 @@ export function ArrowSwap() {
 type Common = { variant?: Variant; size?: Size; icon?: ReactNode | false };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & Common & { magnetic?: boolean }>(
-  function Button({ variant = "ink", icon, size = "md", magnetic, className = "", children, ...rest }, ref) {
+  function Button({ variant = "outline", icon, size = "md", magnetic, className = "", children, ...rest }, ref) {
     const fine = useFinePointer();
     const inner = useRef<HTMLSpanElement>(null);
     const move = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 );
 
 export function ButtonLink({
-  variant = "ink",
+  variant = "outline",
   size = "md",
   icon,
   className = "",

@@ -26,10 +26,10 @@ const SECTION_TO_NAV: Record<string, string | undefined> = {
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <span className="grid h-[22px] w-[26px] place-items-center rounded-[3px] bg-signal font-display text-[13px] font-extrabold leading-none text-white">
+      <span className="grid h-[22px] w-[26px] place-items-center rounded-[2px] bg-champagne font-display text-[13px] font-bold leading-none text-night">
         BM
       </span>
-      <span className="font-display text-[15px] font-bold uppercase tracking-[0.16em] text-ink">Fitness</span>
+      <span className="font-display text-[15px] font-semibold uppercase tracking-[0.22em] text-ivory">Fitness</span>
     </span>
   );
 }
@@ -37,7 +37,7 @@ export function Logo({ className = "" }: { className?: string }) {
 export function SiteNav({ home = true }: { home?: boolean }) {
   const [active, setActive] = useState<string>("experience");
   const [open, setOpen] = useState(false);
-  const [solid, setSolid] = useState(false);
+  const [solid, setSolid] = useState(!home);
   const scrollTo = useScrollTo();
   const lock = useScrollLock();
   const menuBtn = useRef<HTMLButtonElement>(null);
@@ -54,7 +54,9 @@ export function SiteNav({ home = true }: { home?: boolean }) {
       const el = document.getElementById(id);
       if (el) io.observe(el);
     }
-    const onScroll = () => setSolid(window.scrollY > 40);
+    // transparent while over the film, solid once the film has scrolled away
+    const film = document.getElementById("experience");
+    const onScroll = () => setSolid(!film || film.getBoundingClientRect().bottom < 56);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -88,7 +90,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
-        solid ? "bg-paper/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md" : "bg-paper"
+        solid ? "bg-night/90 shadow-[0_1px_0_var(--color-rule)] backdrop-blur-md" : "bg-transparent"
       }`}
     >
       <nav className="mx-auto flex h-14 items-center justify-between px-4 md:px-5" aria-label="Main">
@@ -102,10 +104,10 @@ export function SiteNav({ home = true }: { home?: boolean }) {
                 href={home ? `#${n.id}` : `/#${n.id}`}
                 onClick={go(n.id)}
                 aria-current={active === n.id ? "true" : undefined}
-                className="group relative inline-flex items-center gap-2 py-2 text-[13px] font-medium text-ink/70 transition-colors hover:text-ink aria-[current]:text-ink"
+                className="group relative inline-flex items-center gap-2 py-2 text-[13px] font-medium text-ivory/70 transition-colors hover:text-ivory aria-[current]:text-ivory"
               >
                 <span
-                  className={`size-1.5 rounded-full bg-signal transition-[opacity,transform] duration-500 ${
+                  className={`size-1.5 rotate-45 bg-champagne transition-[opacity,transform] duration-500 ${
                     active === n.id ? "scale-100 opacity-100" : "scale-0 opacity-0"
                   }`}
                   aria-hidden
@@ -117,7 +119,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
         </ul>
         <div className="flex items-center gap-2">
           <span className="hidden md:block">
-            <ButtonLink href={home ? "#contact" : "/#contact"} onClick={go("contact")} variant="signal" size="sm">
+            <ButtonLink href={home ? "#contact" : "/#contact"} onClick={go("contact")} variant="champagne" size="sm">
               Book a visit
             </ButtonLink>
           </span>
@@ -140,7 +142,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
         aria-modal="true"
         aria-label="Menu"
         hidden={!open}
-        className="fixed inset-0 z-50 flex flex-col bg-paper md:hidden"
+        className="fixed inset-0 z-50 flex flex-col bg-night md:hidden"
       >
         <div className="flex h-14 items-center justify-between px-4">
           <Logo />
@@ -150,16 +152,16 @@ export function SiteNav({ home = true }: { home?: boolean }) {
         </div>
         <ul className="flex flex-1 flex-col justify-center gap-1 px-5">
           {[...NAV, { id: "contact", label: "Contact" }].map((n, i) => (
-            <li key={n.id} className="border-b border-line">
+            <li key={n.id} className="border-b border-rule">
               <a href={home ? `#${n.id}` : `/#${n.id}`} onClick={go(n.id)} className="flex items-baseline justify-between py-4">
                 <span className="display text-[52px]">{n.label}</span>
-                <span className="label text-mute">0{i + 1}</span>
+                <span className="label text-ash">0{i + 1}</span>
               </a>
             </li>
           ))}
         </ul>
         <div className="px-5 pb-8">
-          <ButtonLink href={home ? "#contact" : "/#contact"} onClick={go("contact")} variant="signal" className="w-full">
+          <ButtonLink href={home ? "#contact" : "/#contact"} onClick={go("contact")} variant="champagne" className="w-full">
             Book a showroom visit
           </ButtonLink>
         </div>

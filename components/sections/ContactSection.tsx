@@ -28,10 +28,18 @@ export function ContactSection() {
       window.setTimeout(() => setFlash(false), 1400);
     };
     window.addEventListener("bm:enquire", on);
+    const onReason = (e: Event) => {
+      const r = (e as CustomEvent<string>).detail;
+      if ((REASONS as readonly string[]).includes(r)) setV((x) => ({ ...x, reason: r }));
+    };
+    window.addEventListener("bm:reason", onReason);
     // product pages link here with ?enquire=<slug>
     const q = new URLSearchParams(window.location.search).get("enquire");
     if (q) on(new CustomEvent("bm:enquire", { detail: q }));
-    return () => window.removeEventListener("bm:enquire", on);
+    return () => {
+      window.removeEventListener("bm:enquire", on);
+      window.removeEventListener("bm:reason", onReason);
+    };
   }, []);
 
   const set = (k: keyof Inquiry) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -79,19 +87,19 @@ export function ContactSection() {
   const show = (k: keyof Inquiry) => (touched[k] ? errors[k] : undefined);
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="bg-paper">
+    <section id="contact" aria-labelledby="contact-title" className="border-t border-rule bg-night">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-12 md:gap-8 md:px-10 md:py-36">
         <div className="md:col-span-5">
           <Reveal>
-            <p className="label flex items-center gap-2 text-mute">
-              <span className="size-1.5 rounded-full bg-signal" aria-hidden /> Contact <span className="text-line">·</span> Product inquiry
+            <p className="label flex items-center gap-3 text-champagne">
+              <span className="h-px w-6 bg-champagne/60" aria-hidden /> Contact · Product inquiry
             </p>
           </Reveal>
           <h2 id="contact-title" className="display mt-6 whitespace-nowrap text-[clamp(46px,5.4vw,92px)]">
             <Reveal as="span" lines={["Train on it", "before you", "decide."]} mutedFrom={2} />
           </h2>
           <Reveal delay={0.15}>
-            <p className="mt-8 max-w-[40ch] text-[16px] leading-relaxed text-mute">
+            <p className="mt-8 max-w-[40ch] text-[16px] leading-relaxed text-stone">
               Ask about a station, request pricing, or book a private hour on the showroom floor. We reply by email.
             </p>
           </Reveal>
@@ -99,18 +107,18 @@ export function ContactSection() {
 
         <div className="md:col-span-7">
           {status.kind === "sent" ? (
-            <div role="status" className="rounded-[8px] bg-white p-8 shadow-[0_0_0_1px_var(--color-line)] md:p-10">
-              <span className="grid size-10 place-items-center rounded-full bg-signal text-white">
+            <div role="status" className="bg-coal p-8 shadow-[0_0_0_1px_var(--color-rule)] md:p-10">
+              <span className="grid size-10 place-items-center rounded-full bg-champagne text-night">
                 <Check className="size-5" strokeWidth={2} />
               </span>
               <h3 className="display mt-6 text-[44px]">Message received.</h3>
-              <p className="mt-3 text-[15px] text-mute">Thank you. We&rsquo;ll reply to the email address you gave us.</p>
+              <p className="mt-3 text-[15px] text-stone">Thank you. We&rsquo;ll reply to the email address you gave us.</p>
               <Button variant="outline" size="sm" icon={false} className="mt-8" onClick={() => setStatus({ kind: "idle" })}>
                 Send another
               </Button>
             </div>
           ) : (
-            <form ref={form} onSubmit={submit} noValidate className="rounded-[8px] bg-white p-6 shadow-[0_0_0_1px_var(--color-line)] md:p-10">
+            <form ref={form} onSubmit={submit} noValidate className="bg-coal p-6 shadow-[0_0_0_1px_var(--color-rule)] md:p-10">
               <div className="grid gap-x-6 gap-y-7 md:grid-cols-2">
                 <Field label="Name" error={show("name")} required>
                   {(p) => <input {...p} className={`${p.className} h-12`} name="name" autoComplete="name" value={v.name} onChange={set("name")} onBlur={blur("name")} />}
@@ -128,7 +136,7 @@ export function ContactSection() {
                       name="interest"
                       value={v.interest}
                       onChange={set("interest")}
-                      className={`${p.className} h-12 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23111%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[position:right_16px_center] bg-no-repeat pr-10 transition-shadow duration-500 ${flash ? "shadow-[0_0_0_2px_var(--color-signal)]" : ""}`}
+                      className={`${p.className} h-12 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23efe8dc%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[position:right_16px_center] bg-no-repeat pr-10 transition-shadow duration-500 ${flash ? "shadow-[0_0_0_2px_var(--color-champagne)]" : ""}`}
                     >
                       <option value="">The whole floor</option>
                       {products.map((q) => (
@@ -142,12 +150,12 @@ export function ContactSection() {
               </div>
 
               <fieldset className="mt-8">
-                <legend className="label mb-3 text-mute">I&rsquo;d like</legend>
+                <legend className="label mb-3 text-ash">I&rsquo;d like</legend>
                 <div className="flex flex-wrap gap-2">
                   {REASONS.map((r) => (
                     <label
                       key={r}
-                      className="cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--color-line)] transition-colors has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-signal"
+                      className="cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium text-ivory/80 shadow-[inset_0_0_0_1px_var(--color-rule-strong)] transition-colors has-[:checked]:bg-ivory has-[:checked]:text-night has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champagne"
                     >
                       <input type="radio" name="reason" value={r} checked={v.reason === r} onChange={set("reason")} className="sr-only" />
                       {r}
@@ -167,8 +175,8 @@ export function ContactSection() {
               <input ref={honey} name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
               {status.kind === "demo" && (
-                <p role="status" className="mt-6 flex gap-3 rounded-[6px] bg-paper p-4 text-[14px] leading-relaxed text-ink">
-                  <Info className="mt-0.5 size-4 shrink-0 text-signal" strokeWidth={2} />
+                <p role="status" className="mt-6 flex gap-3 bg-graphite p-4 text-[14px] leading-relaxed text-ivory">
+                  <Info className="mt-0.5 size-4 shrink-0 text-champagne" strokeWidth={2} />
                   <span>
                     <strong className="font-semibold">Demo mode: nothing was sent.</strong> This form isn&rsquo;t connected to an
                     inbox yet. Set <code className="font-mono text-[12px]">INQUIRY_WEBHOOK_URL</code> to start receiving
@@ -177,14 +185,14 @@ export function ContactSection() {
                 </p>
               )}
               {status.kind === "error" && (
-                <p role="alert" className="mt-6 rounded-[6px] bg-[#fff1ea] p-4 text-[14px] text-[#9a3200]">
+                <p role="alert" className="mt-6 bg-[#2a1712] p-4 text-[14px] text-[#f2b8a6]">
                   {status.message}
                 </p>
               )}
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-                <p className="text-[12px] text-mute">We only use your details to reply to this inquiry.</p>
-                <Button type="submit" variant="signal" disabled={status.kind === "sending"} icon={status.kind === "sending" ? <Loader2 className="size-4 animate-spin" /> : undefined}>
+                <p className="text-[12px] text-ash">We only use your details to reply to this inquiry.</p>
+                <Button type="submit" variant="champagne" disabled={status.kind === "sending"} icon={status.kind === "sending" ? <Loader2 className="size-4 animate-spin" /> : undefined}>
                   {status.kind === "sending" ? "Sending" : "Send inquiry"}
                 </Button>
               </div>
@@ -215,24 +223,24 @@ function Field({
   const errId = `${id}-err`;
   return (
     <div>
-      <label htmlFor={id} className="label flex justify-between text-mute">
+      <label htmlFor={id} className="label flex justify-between text-ash">
         <span>
           {label}
-          {required && <span className="text-signal"> *</span>}
+          {required && <span className="text-champagne"> *</span>}
         </span>
-        {hint && <span className="text-[#a3a3a0]">{hint}</span>}
+        {hint && <span className="text-ash/80">{hint}</span>}
       </label>
       {children({
         id,
         required,
         "aria-invalid": error ? true : undefined,
         "aria-describedby": error ? errId : undefined,
-        className: `mt-2 w-full rounded-[6px] bg-paper px-4 text-[15px] text-ink outline-none transition-shadow placeholder:text-[#a3a3a0] focus:shadow-[inset_0_0_0_1px_var(--color-ink)] ${
-          error ? "shadow-[inset_0_0_0_1px_#d23c00]" : "shadow-[inset_0_0_0_1px_transparent]"
+        className: `mt-2 w-full bg-night px-4 text-[15px] text-ivory outline-none transition-shadow placeholder:text-ash focus:shadow-[inset_0_0_0_1px_var(--color-champagne)] ${
+          error ? "shadow-[inset_0_0_0_1px_#e07a5f]" : "shadow-[inset_0_0_0_1px_var(--color-rule)]"
         }`,
       })}
       {error && (
-        <p id={errId} className="mt-2 text-[13px] text-[#b33300]">
+        <p id={errId} className="mt-2 text-[13px] text-[#eb9a85]">
           {error}
         </p>
       )}

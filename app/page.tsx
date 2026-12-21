@@ -9,6 +9,9 @@ import { Footer } from "@/components/sections/Footer";
 export default function Home() {
   return (
     <>
+      {/* the opening frame is the largest paint; React hoists these into <head> */}
+      <link rel="preload" as="image" href="/media/showroom/poster-opening.webp" media="(orientation: landscape)" fetchPriority="high" />
+      <link rel="preload" as="image" href="/media/showroom/poster-opening-portrait.webp" media="(orientation: portrait)" fetchPriority="high" />
       <SiteNav />
       <main id="main">
         <CinematicExperience />

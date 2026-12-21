@@ -1,60 +1,58 @@
-// A tiny store for the cinematic experience. Continuous values (progress) go
-// to `onFrame` listeners that write straight to the DOM; React components only
-// subscribe to the coarse state below, so scrolling never re-renders the tree.
+// State for the cinematic journey. Scroll writes the target time here; every
+// frame listener (video, progress line, hero exit) reads it without React. React
+// components only subscribe to the coarse state, which changes a few times per
+// chapter, so scrolling never re-renders the tree.
 import { useSyncExternalStore } from "react";
-import { locate, scenes, sceneTravel } from "@/data/scenes";
+import { chapterAt, chapters, DURATION } from "@/data/cinematic";
+
+export type Mode = "loading" | "video" | "stills";
 
 export type Coarse = {
-  scene: number;
-  /** "travel": moving to the station; "arrived": at the station. */
-  phase: "travel" | "arrived";
-  /** True once the experience has been scrolled past its start. */
+  chapter: number;
+  /** True while the chapter's machine is held in frame. */
+  holding: boolean;
   started: boolean;
-  ready: boolean;
+  mode: Mode;
+  /** 0..1 download progress of the footage. */
+  loaded: number;
 };
 
-type FrameListener = (progress: number, scene: number, local: number) => void;
+type FrameListener = (time: number, chapter: number) => void;
 
-let coarse: Coarse = { scene: 0, phase: "travel", started: false, ready: false };
-let progress = 0;
+const initial: Coarse = { chapter: 0, holding: false, started: false, mode: "loading", loaded: 0 };
+let coarse: Coarse = initial;
+let time = 0;
 const coarseListeners = new Set<() => void>();
 const frameListeners = new Set<FrameListener>();
 
-function emitCoarse(next: Coarse) {
-  if (
-    next.scene === coarse.scene &&
-    next.phase === coarse.phase &&
-    next.started === coarse.started &&
-    next.ready === coarse.ready
-  )
-    return;
-  coarse = next;
+function patch(next: Partial<Coarse>) {
+  const merged = { ...coarse, ...next };
+  if ((Object.keys(merged) as (keyof Coarse)[]).every((k) => merged[k] === coarse[k])) return;
+  coarse = merged;
   coarseListeners.forEach((l) => l());
 }
 
 export const experience = {
-  setProgress(p: number) {
-    progress = p;
-    const { index, local } = locate(p);
-    const s = scenes[index];
-    const travel = sceneTravel(s);
-    // arrive a touch after the camera stops, leave a touch before the next move
-    const arrived = s.kind === "station" ? local >= travel + 0.03 && local <= 0.985 : local > 0.5;
-    emitCoarse({ ...coarse, scene: index, phase: arrived ? "arrived" : "travel", started: p > 0.008 });
-    frameListeners.forEach((l) => l(p, index, local));
+  /** progress: 0..1 through the pinned section */
+  setProgress(progress: number) {
+    time = Math.min(DURATION, Math.max(0, progress * DURATION));
+    const i = chapterAt(time);
+    const h = chapters[i].hold;
+    patch({ chapter: i, holding: !!h && time >= h[0] && time <= h[1], started: time > 0.35 });
+    frameListeners.forEach((l) => l(time, i));
   },
-  setReady(ready: boolean) {
-    emitCoarse({ ...coarse, ready });
+  setMode(mode: Mode) {
+    patch({ mode });
   },
-  get progress() {
-    return progress;
+  setLoaded(loaded: number) {
+    patch({ loaded: Math.round(loaded * 100) / 100 });
   },
-  get coarse() {
-    return coarse;
+  get time() {
+    return time;
   },
   onFrame(l: FrameListener) {
     frameListeners.add(l);
-    l(progress, coarse.scene, locate(progress).local);
+    l(time, chapterAt(time));
     return () => {
       frameListeners.delete(l);
     };
@@ -67,8 +65,6 @@ export const experience = {
   },
 };
 
-const serverCoarse: Coarse = { scene: 0, phase: "travel", started: false, ready: false };
-
 export function useExperience(): Coarse {
-  return useSyncExternalStore(experience.subscribe, () => coarse, () => serverCoarse);
+  return useSyncExternalStore(experience.subscribe, () => coarse, () => initial);
 }
