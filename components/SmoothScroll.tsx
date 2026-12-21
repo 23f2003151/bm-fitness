@@ -13,14 +13,19 @@ const Ctx = createContext<Api>({ scrollTo: () => {}, lock: () => {} });
 export const useScrollTo = () => useContext(Ctx).scrollTo;
 export const useScrollLock = () => useContext(Ctx).lock;
 
-/** Lenis smooth scrolling driven by the GSAP ticker so ScrollTrigger stays in sync. */
+/**
+ * Lenis smooth scrolling driven by the GSAP ticker so ScrollTrigger stays in sync.
+ * lerp 0.13 eases each wheel step over about a third of a second: enough glide to
+ * feel like a camera move, little enough that the film answers the wheel at once
+ * (0.085 trailed the wheel by 200-400 ms on a laptop).
+ */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
   const lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
     if (reduced) return;
-    const l = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.4 });
+    const l = new Lenis({ lerp: 0.13, smoothWheel: true, wheelMultiplier: 1, touchMultiplier: 1.4 });
     lenis.current = l;
     l.on("scroll", ScrollTrigger.update);
     const tick = (t: number) => l.raf(t * 1000);

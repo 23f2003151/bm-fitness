@@ -21,6 +21,10 @@ DURATION = 50.0
 SHOTS = [("01-hero", 0.0), ("02-cable-walk", 9.0), ("03-cable", 13.4), ("04-cardio", 21.6), ("05-squat", 30.2),
          ("06-pillar", 36.9), ("07-press", 41.6), ("08-finale", 48.6)]
 
+# film time of the frame on screen: the canvas player reports it with ?trace
+SHOWN = """() => { const el = document.getElementById('experience');
+  return el.dataset.engine === 'canvas' ? (window.__bmPresented ? window.__bmPresented[1] : -1) : el.querySelector('video').currentTime; }"""
+
 GEOM = """() => { const el = document.getElementById('experience');
   return { top: el.getBoundingClientRect().top + window.scrollY, range: el.offsetHeight - window.innerHeight }; }"""
 
@@ -35,21 +39,22 @@ def run(pw, name, viewport, mobile=False, reduced=False):
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
     page.on("requestfailed", lambda r: failed.append(f"{r.url} {r.failure}"))
     t0 = time.time()
-    page.goto(BASE, wait_until="domcontentloaded")
+    page.goto(BASE + "/?trace", wait_until="domcontentloaded")
     res = {"viewport": viewport, "reduced_motion": reduced}
     shot = lambda key: page.screenshot(path=f"{OUT}/{name}-{key}.jpg", type="jpeg", quality=82)
 
     if not reduced:
         page.wait_for_selector("#experience[data-mode=video], #experience[data-mode=stills]", timeout=90000)
         res["mode"] = page.get_attribute("#experience", "data-mode")
+        res["engine"] = page.get_attribute("#experience", "data-engine")
         res["footage_ready_s"] = round(time.time() - t0, 2)
         time.sleep(2.2)
         g = page.evaluate(GEOM)
 
         def go(t, settle=1.6):
-            page.evaluate(f"window.scrollTo(0, {g['top'] + t / DURATION * g['range']})")
+            page.evaluate(f"window.scrollTo(0, {g['top']} + window.__bmTimeline.progressAt({t}) * {g['range']})")
             time.sleep(settle)
-            return page.evaluate("() => document.querySelector('#experience video').currentTime")
+            return page.evaluate(SHOWN)
 
         errs = {}
         for key, t in SHOTS:

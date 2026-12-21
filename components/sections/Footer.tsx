@@ -5,7 +5,7 @@ import { products } from "@/data/products";
 export function Footer() {
   return (
     <footer className="border-t border-rule bg-night">
-      <div className="mx-auto max-w-[1440px] px-5 pb-10 pt-20 md:px-10">
+      <div className="mx-auto max-w-[1760px] px-5 pb-10 pt-20 md:px-[var(--gutter)]">
         <div className="grid gap-12 border-b border-rule pb-16 md:grid-cols-12">
           <div className="md:col-span-5">
             <Logo />

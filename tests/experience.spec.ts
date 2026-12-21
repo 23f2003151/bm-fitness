@@ -1,25 +1,54 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const ready = async (page: Page) => {
-  await page.goto("/");
+// ?trace makes the canvas player report the frame it last drew (window.__bmPresented)
+const ready = async (page: Page, path = "/?trace") => {
+  await page.goto(path);
   await expect(page.locator("#experience")).toHaveAttribute("data-mode", /video|stills/, { timeout: 90_000 });
 };
+
+type Win = Window & { __bmTimeline: { progressAt: (t: number) => number }; __bmPresented?: [number, number] };
 
 const scrollToTime = (page: Page, t: number) =>
   page.evaluate((time) => {
     const el = document.getElementById("experience")!;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, top + (time / 50) * (el.offsetHeight - window.innerHeight));
+    window.scrollTo(0, top + (window as unknown as Win).__bmTimeline.progressAt(time) * (el.offsetHeight - window.innerHeight));
   }, t);
+
+/** Film time of the frame on screen, whichever engine is drawing it. */
+const shownTime = (page: Page) =>
+  page.evaluate(() => {
+    const el = document.getElementById("experience")!;
+    if (el.dataset.engine === "canvas") return (window as unknown as Win).__bmPresented?.[1] ?? -1;
+    return el.querySelector("video")!.currentTime;
+  });
 
 test("scroll position drives the footage forward and backward", async ({ page }) => {
   await ready(page);
   test.skip((await page.getAttribute("#experience", "data-mode")) !== "video", "device fell back to stills");
-  const video = page.locator("#experience video");
   for (const t of [12.5, 40, 6]) {
     await scrollToTime(page, t);
-    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 8_000 }).toBeCloseTo(t, 0);
+    await expect.poll(() => shownTime(page), { timeout: 8_000 }).toBeCloseTo(t, 0);
   }
+});
+
+test("desktop draws the film on a canvas with WebCodecs", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones use the portrait video");
+  await ready(page);
+  await expect(page.locator("#experience")).toHaveAttribute("data-engine", "canvas");
+  const size = await page.locator("#experience canvas").evaluate((c: HTMLCanvasElement) => [c.width, c.height, c.clientWidth]);
+  expect(size[0]).toBeGreaterThanOrEqual(size[2]);
+});
+
+test("the film can be switched off and back on", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the switch sits in the desktop rail");
+  await ready(page);
+  await page.getByRole("switch", { name: "Film" }).click();
+  await expect(page.getByText("The showroom film is off.")).toBeVisible();
+  // the visitor stays at the showroom instead of landing further down the page
+  await expect(page.locator("#experience")).toBeInViewport();
+  await page.getByRole("switch", { name: "Film" }).click();
+  await expect(page.locator("#experience")).toHaveAttribute("data-mode", "video", { timeout: 30_000 });
 });
 
 test("a chapter marker jumps to its station and opens the product drawer", async ({ page }) => {
@@ -58,6 +87,7 @@ test("reduced motion gets the still version with no footage download", async ({ 
   page.on("request", (r) => r.url().includes("showroom-") && r.url().endsWith(".mp4") && videos.push(r.url()));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Strength/ })).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Film" })).toHaveAttribute("aria-checked", "false");
   await page.waitForTimeout(1500);
   expect(await page.locator("#experience video").count()).toBe(0);
   expect(videos).toEqual([]);

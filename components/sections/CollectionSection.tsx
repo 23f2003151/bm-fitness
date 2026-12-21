@@ -33,7 +33,7 @@ export function CollectionSection() {
 
   return (
     <section id="equipment" ref={root} aria-labelledby="equipment-title" className="bg-coal">
-      <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-36">
+      <div className="mx-auto max-w-[1760px] px-5 py-24 md:px-[var(--gutter)] md:py-36">
         <div className="grid gap-8 md:grid-cols-12">
           <div className="md:col-span-8">
             <Reveal>
@@ -41,13 +41,13 @@ export function CollectionSection() {
                 <span className="h-px w-6 bg-champagne/60" aria-hidden /> Equipment · 04 stations
               </p>
             </Reveal>
-            <h2 id="equipment-title" className="display mt-6 text-[clamp(48px,6.6vw,112px)]">
-              <Reveal as="span" lines={["No treadmill rows.", "Just strength, redefined."]} mutedFrom={1} />
+            <h2 id="equipment-title" className="display mt-6 text-[clamp(48px,6vw,112px)] leading-[0.88]">
+              <Reveal as="span" lines={["Four stations.", "Room around each."]} mutedFrom={1} />
             </h2>
           </div>
           <Reveal className="self-end md:col-span-4" delay={0.2}>
             <p className="max-w-[38ch] text-[16px] leading-relaxed text-stone">
-              Four stations, each with room around it. Nothing is lined up in rows, and nothing on the floor is there to fill space.
+              Every station from the film, shown where it stands on the showroom floor. Open one for what the film shows of it, or ask us about it directly.
             </p>
           </Reveal>
         </div>

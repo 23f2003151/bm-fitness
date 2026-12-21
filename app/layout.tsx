@@ -26,7 +26,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* apply the visitor's film on/off choice before first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var m=localStorage.getItem("bm:motion");if(m==="on"||m==="off")document.documentElement.dataset.motion=m}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <a
           href="#main"

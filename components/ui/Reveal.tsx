@@ -39,7 +39,7 @@ export function Reveal({ children, lines, mutedFrom, delay = 0, as: Tag = "div",
         {lines.map((l, i) => (
           <span key={i} className="mask">
             <span
-              className={`mask-line transition-transform duration-[1.1s] ease-[var(--ease-out-expo)] ${inView ? "translate-y-0" : "translate-y-[108%]"} ${
+              className={`mask-line transition-transform duration-[1.1s] ease-[var(--ease-out-expo)] ${inView ? "translate-y-0" : "translate-y-[118%]"} ${
                 mutedFrom !== undefined && i >= mutedFrom ? "text-ash" : ""
               }`}
               style={{ transitionDelay: `${delay + i * 0.08}s` }}

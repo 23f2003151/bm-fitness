@@ -25,7 +25,7 @@ const principles = [
 export function AboutSection() {
   return (
     <section id="about" aria-labelledby="about-title" className="border-t border-rule bg-night">
-      <div className="mx-auto max-w-[1440px] px-5 py-24 md:px-10 md:py-36">
+      <div className="mx-auto max-w-[1760px] px-5 py-24 md:px-[var(--gutter)] md:py-36">
         <Reveal>
           <p className="label flex items-center gap-3 text-champagne">
             <span className="h-px w-6 bg-champagne/60" aria-hidden /> About BM Fitness
@@ -62,7 +62,7 @@ const zones = [
 export function TechnologySection() {
   return (
     <section id="technology" aria-labelledby="tech-title" className="bg-coal">
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 md:grid-cols-12 md:gap-8 md:px-10 md:py-36">
+      <div className="mx-auto grid max-w-[1760px] gap-12 px-5 py-24 md:grid-cols-12 md:gap-8 md:px-[var(--gutter)] md:py-36">
         <div className="md:col-span-5">
           <div className="md:sticky md:top-28">
             <Reveal>

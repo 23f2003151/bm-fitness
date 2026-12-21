@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <Image src={stillFor(p, true)} alt={`${p.name} in the BM Fitness showroom`} fill priority sizes="100vw" className="hidden object-cover portrait:block" />
           <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,11,10,1)_0%,rgba(11,11,10,0.5)_30%,rgba(11,11,10,0)_60%)]" />
         </div>
-        <section className="mx-auto -mt-28 grid max-w-[1440px] gap-12 px-5 pb-20 md:grid-cols-12 md:gap-8 md:px-10 md:pb-28">
+        <section className="mx-auto -mt-28 grid max-w-[1760px] gap-12 px-5 pb-20 md:grid-cols-12 md:gap-8 md:px-[var(--gutter)] md:pb-28">
           <div className="relative md:col-span-6">
             <Link href="/#equipment" className="label inline-flex items-center gap-2 text-stone hover:text-champagne">
               <ArrowLeft className="size-3.5" /> All equipment

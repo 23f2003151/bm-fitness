@@ -11,12 +11,15 @@ reveals the clean press shot, then slides into the real pillar and disappears.
 The panel's colour is sampled from the real pillar in each frame, and its edges
 are feathered like an out-of-focus foreground. Flow's visible watermark is kept on top of the panel. Every other frame is untouched.
 
-  python3 scripts/fix_pillar_ghost.py <in.mp4> <out.mp4>
+  python3 scripts/fix_pillar_ghost.py <in.mp4> <out_dir>
 
-Output is a near-lossless intermediate (x264 CRF 10); the final web encode
-happens in scripts/build-media.sh.
+Only the frames the panel touches are written, as lossless PNGs named by frame
+number, with range.json giving the first and last. scripts/build_media.py lays
+them over the original clip for exactly those frames, so every other frame of the
+film goes from the Flow source to the web encode in one generation.
 """
-import subprocess
+import json
+import os
 import sys
 
 import cv2
@@ -101,28 +104,26 @@ def learn_watermark(path):
 def main():
     global WATERMARK
     WATERMARK = learn_watermark(SRC)
+    os.makedirs(DST, exist_ok=True)
+    for old in os.listdir(DST):
+        if old.endswith(".png"):
+            os.remove(os.path.join(DST, old))
     cap = cv2.VideoCapture(SRC)
-    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    enc = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{h}", "-r", str(FPS), "-i", "-",
-         "-c:v", "libx264", "-preset", "slow", "-crf", "10", "-pix_fmt", "yuv420p",
-         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", DST],
-        stdin=subprocess.PIPE,
-    )
     i = 0
-    touched = 0
+    touched = []
     while True:
         ok, f = cap.read()
         if not ok:
             break
         g = composite(f, i)
-        touched += g is not f
-        enc.stdin.write(g.tobytes())
+        if g is not f:
+            cv2.imwrite(os.path.join(DST, f"{i:04d}.png"), g, [cv2.IMWRITE_PNG_COMPRESSION, 1])
+            touched.append(i)
         i += 1
-    enc.stdin.close()
-    enc.wait()
-    print(f"{i} frames, {touched} composited")
+    if touched != list(range(touched[0], touched[-1] + 1)):
+        sys.exit("composited frames are not contiguous")
+    json.dump({"first": touched[0], "last": touched[-1]}, open(os.path.join(DST, "range.json"), "w"))
+    print(f"{i} frames, {len(touched)} composited ({touched[0]}-{touched[-1]})")
 
 
 if __name__ == "__main__":

@@ -16,7 +16,7 @@ export function LabSection() {
 
   return (
     <section id="lab" aria-labelledby="lab-title" className="border-t border-rule bg-night">
-      <div className="mx-auto grid max-w-[1440px] gap-14 px-5 py-24 md:grid-cols-12 md:gap-10 md:px-10 md:py-36">
+      <div className="mx-auto grid max-w-[1760px] gap-14 px-5 py-24 md:grid-cols-12 md:gap-10 md:px-[var(--gutter)] md:py-36">
         <div className="md:col-span-5">
           <Reveal>
             <p className="label flex items-center gap-3 text-champagne">

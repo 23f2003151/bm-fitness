@@ -3,13 +3,15 @@ import { ArrowUpRight } from "lucide-react";
 import { forwardRef, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { useFinePointer } from "@/hooks/useMedia";
 
-type Variant = "champagne" | "ivory" | "outline" | "ghost";
+type Variant = "champagne" | "ivory" | "outline" | "overlay" | "ghost";
 type Size = "sm" | "md";
 
 const styles: Record<Variant, string> = {
   champagne: "bg-champagne text-night hover:bg-champagne-hi",
   ivory: "bg-ivory text-night hover:bg-white",
   outline: "text-ivory shadow-[inset_0_0_0_1px_var(--color-rule-strong)] hover:shadow-[inset_0_0_0_1px_var(--color-champagne)] hover:text-champagne-hi",
+  // secondary action over footage: a quiet dark fill keeps it readable on bright frames (no blur)
+  overlay: "bg-night/45 text-ivory shadow-[inset_0_0_0_1px_rgba(239,232,220,0.38)] hover:bg-night/65 hover:text-champagne-hi hover:shadow-[inset_0_0_0_1px_var(--color-champagne)]",
   ghost: "text-ivory hover:text-champagne-hi",
 };
 

@@ -2,7 +2,7 @@
 
 A scroll-controlled walk through the BM Fitness showroom. Scrolling moves the camera through 50 seconds of Google Flow footage, forward and backward; each machine's information appears while it is in frame. After the film come the stations, the equipment collection, About, Engineering, a showroom visit section, a working inquiry form and the footer.
 
-Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigger and Lenis. No dependencies were added for the video work.
+Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigger and Lenis. The desktop film player uses the browser's WebCodecs API; no dependencies were added for it.
 
 ## Run it
 
@@ -29,20 +29,23 @@ Set `NEXT_PUBLIC_SITE_URL` to the public URL for correct social previews.
 | File | Role |
 |---|---|
 | `data/showroom.json` | The timeline: chapters, when each machine is held in frame, still times, the portrait crop path |
-| `data/cinematic.ts` | Typed access to the timeline and media paths |
-| `lib/videoScrubber.ts` | Video playback logic: download, eased seeking, seek-time measurement |
-| `lib/experienceStore.ts` | Scroll orchestration state: time, chapter, mode; React re-renders only on chapter changes |
-| `components/cinematic/CinematicExperience.tsx` | Pinned section, ScrollTrigger, choosing landscape or portrait footage |
+| `data/cinematic.ts` | Typed timeline, media paths and the scroll pacing curve (`timeAt`, `progressAt`) |
+| `lib/canvasFilm.ts` | Desktop player: WebCodecs decodes the exact frame the scroll asks for and draws it on a canvas |
+| `lib/videoScrubber.ts` | `<video>` player for phones, tablets and browsers without WebCodecs |
+| `lib/experienceStore.ts` | Scroll state: time, chapter, hold phase, engine, mode; React re-renders only on chapter changes |
+| `components/cinematic/CinematicExperience.tsx` | Pinned section, ScrollTrigger, choosing the engine and file |
 | `components/cinematic/Overlays.tsx` | Hero, chapter panels, finale |
-| `components/cinematic/Hud.tsx` | Chapter rail, jump markers, skip, loading note |
+| `components/cinematic/Hud.tsx` | Chapter rail, film on/off switch, skip, scroll cue, loading note |
 | `components/cinematic/StillsLayer.tsx` | Still-frame fallback |
-| `components/cinematic/ReducedExperience.tsx` | Reduced-motion version |
+| `components/cinematic/ReducedExperience.tsx` | Still version (reduced motion, or film switched off) |
 
-- The section is 650 viewport heights of scroll plus one screen. ScrollTrigger maps that scroll to 0 to 50 seconds. Nothing autoplays.
-- The footage is downloaded once as a blob, so every seek after that is local. A requestAnimationFrame loop eases toward the scroll target and sets `currentTime` only when the previous seek has finished and the change is at least one frame, so fast scrolling never queues seeks. The loop sleeps when the target is reached or the section is off screen.
-- Until the footage has arrived, and on data-saver connections or devices whose median seek takes over 280 ms, the stage shows one still per chapter, cross-faded by scroll.
-- Landscape screens get the full-bleed 16:9 film with text in the frame's negative space. Portrait screens get a 4:5 window that pans to keep the athlete and machine in view, with the text in the black space beneath it. Short screens hide the longer copy.
-- Chapter markers on the rail and a Skip control are keyboard-accessible buttons. Reduced motion gets a static, poster-based version with no pinning and no video download.
+**Desktop playback.** The film is one MP4 (H.264, no B-frames, a keyframe every 8 frames) plus a frame index made at build time (`scripts/mp4_index.py`). The page fetches the MP4 once and slices each frame's bytes out of it as they arrive, so the film is usable from the start of the download. On every scroll update the GPU decoder is fed only the frames needed to reach the requested one (at most 8; when scrolling forward it continues from the last decoded frame), and the frame is drawn at the screen's device resolution with high-quality resampling. A `<video>` element cannot do this: it decodes a seek on its own schedule and paints it a few frames later.
+
+**Pacing.** Scroll does not map to film time linearly. While a machine is held in frame and its copy is showing, the camera moves at 0.68 of its travelling speed per pixel scrolled, eased over 0.7 s, so the copy has time and the camera never lurches. The section is about 660 viewport heights of scroll. Lenis smooths the wheel (lerp 0.13) and there is no second layer of easing on the film.
+
+**Fallbacks.** Phones held upright get the 4:5 portrait cut and phones or tablets held sideways get a lighter 14 MB film, both through `<video>`, as before. If WebCodecs is missing or fails on a desktop, the same desktop film plays through `<video>`. Data-saver connections and devices whose video seeks are too slow get one still per chapter. If an earlier visit left a cut-off copy of the film in the browser cache, the player resumes the download with a Range request instead of stopping.
+
+**Motion.** Reduced motion (Windows: Settings > Accessibility > Visual effects > Animation effects) gets the still version, with a note explaining why and a Film switch to play it anyway. On desktop the rail has the same switch to turn the film off. The choice is remembered in the browser.
 
 ## Media
 
@@ -53,29 +56,37 @@ Set `NEXT_PUBLIC_SITE_URL` to the public URL for correct social previews.
 ```bash
 npm run lint                                          # TypeScript
 npm run build && npm run start                        # in one terminal
-BASE_URL=http://localhost:3000 PW_CHANNEL=chrome npm run test:e2e
-python3 tests/screens.py http://localhost:3000        # screenshots, seek accuracy, console
-python3 tests/viewports.py http://localhost:3000      # 8 screen sizes
+npx playwright install chromium                       # once, or use PW_CHANNEL=msedge / chrome
+BASE_URL=http://localhost:3000 PW_CHANNEL=msedge npm run test:e2e
+python3 tests/screens.py http://localhost:3000        # screenshots, frame accuracy, console
+python3 tests/viewports.py http://localhost:3000      # 11 screen sizes, clipped headlines
 python3 tests/perf.py http://localhost:3000           # load metrics, throttled mobile
 ```
 
-### Results on 21 Dec 2026 (production build)
+`tests/bench_inpage.js` measures how the film follows the wheel in a real browser: open `http://localhost:3000/?trace`, paste the file into the console, and it reports frames shown per second, how far the frame on screen trails the scroll, and wheel-to-footage delay. `tests/run_bench.py` runs it in headed Chrome. `tests/record_walkthrough.py` screen-records a walk through the film.
 
-- **Type check and build:** pass, no warnings.
-- **End-to-end:** 12 of 12 passed on desktop (1440×900) and Pixel 7. Scroll drives the footage forward and back, chapter markers jump and open the product drawer, Skip moves past the film, the form validates and reports demo mode, reduced motion downloads no footage, no horizontal overflow.
-- **Seek accuracy:** after settling, the displayed frame was within 0.04 s of the scroll target (under one frame at 24 fps) at all 8 chapters forward, 4 points in reverse, and after a burst of 14 random jumps, on desktop and mobile.
-- **Screen sizes:** 375×667, 390×844, 844×390, 768×1024, 1024×768, 1280×720, 1440×900 and 1920×1080: video mode on all, no horizontal overflow, no page errors.
-- **Console:** no errors or warnings; no failed requests.
+### Results on 21 Dec 2026
+
+On the owner's laptop (Claude desktop browser pane, Chromium 156, AMD Radeon through Direct3D 11, 1.25 display scaling, 60 Hz, `next dev`), median of six gestures (trackpad swipe, wheel notches, fast fling, each down and up):
+
+| | Before (`<video>` seeking) | After (canvas player) |
+|---|---|---|
+| New footage frames shown per second while scrolling | 35 (15 to 41) | 55 (35 to 58) at 1440×900; 54 to 57 at 1920×1200 |
+| Frame on screen trails the scroll by | 92 ms (83 to 150) | 17 ms, one display frame |
+| Wheel to footage, half the gesture covered | 292 ms (246 to 338) | 139 ms (99 to 271) |
+| Last wheel input to exact final frame | 0.72 to 1.13 s | 0.43 to 0.78 s |
+| Longest gap between animation frames (p95) | 17 ms | 17 ms |
+
+WebCodecs on that laptop decodes the 720p film at 455 frames per second and reaches any frame in 6 ms (median, 10 ms p95).
+
+In the cloud test browser (headed Chrome, no GPU, production build): type check and build pass; 14 of 16 end-to-end tests pass and 2 are skipped by design on the phone profile; after settling, the frame on screen is within 0.017 s of the scroll target at every chapter forward, in reverse and after a burst of jumps; no horizontal overflow and no headline line off screen at 1366×768, 1440×900, 1536×864, 1920×1080, 1920×1200, 1280×720, 1024×768, 375×667, 390×844, 844×390 and 768×1024; no console errors or failed requests.
 
 | Metric | Desktop, no throttling | Mobile, Slow 4G + 4× CPU |
 |---|---|---|
-| Largest contentful paint | 0.34 s | 1.29 s |
-| Layout shift (CLS) | 0.019 | 0 |
-| JavaScript | 214 KB | 214 KB |
-| Footage downloaded | 14.1 MB | 5.4 MB |
-| Footage scrubbable after | 1.5 s (local server) | 31 s; stills are shown until then |
-
-Scroll frame rate was not measured: the test machine has no GPU, so a number from it would not reflect a real laptop or phone. Check scrubbing by hand on an iPhone in Safari before launch.
+| Largest contentful paint | 0.22 s | 1.16 s |
+| Layout shift (CLS) | 0.016 | 0 |
+| JavaScript | 218 KB | 218 KB |
+| Film downloaded | 33.3 MB | 5.4 MB |
 
 ## Deploy to Vercel
 
@@ -86,7 +97,9 @@ Scroll frame rate was not measured: the test machine has no GPU, so a number fro
 
 ## Known limitations
 
-- On a slow connection the footage takes time to arrive (31 s for the portrait file on Slow 4G); visitors see chapter stills until then. A lighter portrait encode would shorten this at some cost to sharpness.
+- The source footage is 1280×720 at about 3 Mbps. On a 1920×1200 screen it is enlarged 1.67 times; better resampling and a cleaner encode help, but they cannot add detail the clips do not have. Sharper footage needs higher-resolution source clips.
+- The desktop film is 33 MB. That is fine locally; on a slow connection the film arrives in order from the start and later chapters show stills until their part has downloaded.
+- On a phone over Slow 4G the portrait file takes about 31 s to arrive; visitors see chapter stills until then.
 - Product copy describes only what the footage shows. There are no specifications, prices or feature claims until verified ones are supplied.
 - No on-image hotspots: the camera is moving in every chapter, so a hotspot pinned to a machine would drift.
 - The inquiry form needs a webhook to deliver messages.
