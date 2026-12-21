@@ -31,7 +31,7 @@ export function AboutSection() {
             <span className="h-px w-6 bg-champagne/60" aria-hidden /> About BM Fitness
           </p>
         </Reveal>
-        <h2 id="about-title" className="display mt-6 max-w-[16ch] text-[clamp(48px,6.4vw,104px)]">
+        <h2 id="about-title" data-magnetic="text" data-strength="10" className="display mt-6 max-w-[16ch] text-[clamp(48px,6.4vw,104px)]">
           <Reveal as="span" lines={["We build for", "the rep,", "not the room."]} mutedFrom={2} />
         </h2>
         <ol className="mt-20 grid border-t border-rule md:mt-28 md:grid-cols-3">
@@ -39,7 +39,7 @@ export function AboutSection() {
             <li key={p.n} className={`py-8 md:py-10 ${i ? "border-t border-rule md:border-l md:border-t-0 md:pl-8" : "md:pr-8"}`}>
               <Reveal delay={i * 0.08}>
                 <span className="num font-mono text-[11px] text-champagne">{p.n}</span>
-                <h3 className="display mt-6 text-[40px]">{p.title}</h3>
+                <h3 data-magnetic="text" data-strength="6" className="display mt-6 text-[40px]">{p.title}</h3>
                 <p className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-stone">{p.body}</p>
               </Reveal>
             </li>
@@ -70,7 +70,7 @@ export function TechnologySection() {
                 <span className="h-px w-6 bg-champagne/60" aria-hidden /> Engineering · The floor
               </p>
             </Reveal>
-            <h2 id="tech-title" className="display mt-6 text-[clamp(48px,5.6vw,92px)]">
+            <h2 id="tech-title" data-magnetic="text" data-strength="10" className="display mt-6 text-[clamp(48px,5.6vw,92px)]">
               <Reveal as="span" lines={["Engineered for", "every kind", "of effort."]} mutedFrom={1} />
             </h2>
           </div>
@@ -84,7 +84,7 @@ export function TechnologySection() {
                 </p>
               </Reveal>
               <Reveal className="md:col-span-5" delay={i * 0.05 + 0.08}>
-                <h3 className="font-display text-[30px] font-medium uppercase leading-none tracking-[0.01em]">{x.t}</h3>
+                <h3 data-magnetic="text" data-strength="5" className="font-display text-[30px] font-medium uppercase leading-none tracking-[0.01em]">{x.t}</h3>
                 <p className="mt-3 max-w-[50ch] text-[15px] leading-relaxed text-stone">{x.b}</p>
               </Reveal>
             </li>
@@ -99,16 +99,16 @@ export function VisitSection() {
   const scrollTo = useScrollTo();
   return (
     <section id="visit" aria-labelledby="visit-title" className="relative bg-night">
-      <div className="relative h-[88svh] min-h-[520px] w-full overflow-hidden">
+      <div data-float="pan" className="relative h-[88svh] min-h-[520px] w-full overflow-hidden">
         <picture>
           <source media="(orientation: portrait)" srcSet={MEDIA.finale.portrait} />
-          <img src={MEDIA.finale.landscape} alt="The full BM Fitness showroom floor" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={MEDIA.finale.landscape} alt="The full BM Fitness showroom floor" loading="lazy" decoding="async" data-float-inner className="absolute inset-0 h-full w-full object-cover" />
         </picture>
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(11,11,10,0.92)_0%,rgba(11,11,10,0.45)_42%,rgba(11,11,10,0.1)_75%)]" />
         <div className="absolute inset-x-5 bottom-10 flex flex-col gap-8 md:inset-x-10 md:bottom-14 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="label text-champagne">The showroom</p>
-            <h2 id="visit-title" className="display mt-4 text-[clamp(56px,7vw,124px)]">
+            <h2 id="visit-title" data-magnetic="text" data-strength="10" className="display mt-4 text-[clamp(56px,7vw,124px)]">
               Visit the floor.
             </h2>
           </div>

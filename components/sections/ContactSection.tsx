@@ -95,11 +95,11 @@ export function ContactSection() {
               <span className="h-px w-6 bg-champagne/60" aria-hidden /> Contact · Product inquiry
             </p>
           </Reveal>
-          <h2 id="contact-title" className="display mt-6 whitespace-nowrap text-[clamp(46px,5.4vw,92px)]">
+          <h2 id="contact-title" data-magnetic="text" data-strength="10" className="display mt-6 whitespace-nowrap text-[clamp(46px,5.4vw,92px)]">
             <Reveal as="span" lines={["Train on it", "before you", "decide."]} mutedFrom={2} />
           </h2>
           <Reveal delay={0.15}>
-            <p className="mt-8 max-w-[40ch] text-[16px] leading-relaxed text-stone">
+            <p data-magnetic="text" data-strength="4" className="mt-8 max-w-[40ch] text-[16px] leading-relaxed text-stone">
               Ask about a station, request pricing, or book a private hour on the showroom floor. We reply by email.
             </p>
           </Reveal>

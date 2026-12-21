@@ -7,6 +7,7 @@ import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ProductDrawerProvider } from "@/components/products/ProductDrawer";
 import { PremiumCursor } from "@/components/effects/PremiumCursor";
+import { PointerMotionField } from "@/components/effects/PointerMotionField";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ProductDrawerProvider>{children}</ProductDrawerProvider>
         </SmoothScroll>
         <PremiumCursor />
+        <PointerMotionField />
       </body>
     </html>
   );

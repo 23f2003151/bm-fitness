@@ -65,6 +65,28 @@ A fine ribbon of light follows the mouse on desktops: an ivory core, a soft cham
 
 `tests/cursor_check.py` checks the behaviour in a headed browser, and `tests/cursor_look.py` captures the trail mid-gesture for tuning.
 
+## Pointer motion
+
+On desktops the page answers the mouse in four quiet ways. All of them run from one shared mouse listener and one animation loop (`lib/pointerMotion.ts`), which stops as soon as everything has settled, so nothing animates while the mouse is still.
+
+| Effect | Marked with | What moves |
+|---|---|---|
+| Magnetic type | `data-magnetic="text"` (+ `data-strength`, px) | Headlines lean up to 6–10 px toward the pointer when it is over them or within 170 px, supporting copy up to 4 px, then spring back |
+| Overlay drift | `.depth` | The film's overlay copy drifts up to 7 × 4 px against the pointer, so it reads as a layer in front of the footage |
+| Magnetic buttons | `data-magnetic="button"` (every `Button` and `ButtonLink`; `magnetic={false}` opts out) | The pill moves up to 4 px and the label up to 7 px toward the pointer; the button's original footprint stays clickable |
+| Floating pictures | `data-float="frame"` / `"pan"`, `data-float-inner` | Product pictures move up to 6 px, tilt up to 2° and lift to 1.018 while the picture inside drifts the other way; full-width pictures only drift inside their frame |
+
+- Every distance, angle and spring is in `data/motion.ts`.
+- To switch it all off: set `enabled: false` there, or set `NEXT_PUBLIC_POINTER_MOTION=off` before building. Add `?magnetic=off` to the address to compare without it for one visit.
+- Off on touch devices, with reduced motion and with the film switched off. Mobile layouts are unchanged.
+- It never overwrites another animation's transform. Text and buttons move through the separate CSS `translate` property, which the browser adds on top of the scroll reveals' and film overlays' `transform`. Only picture frames that nothing else transforms get a `transform` of their own. The film canvas is never touched.
+- Elements are only measured while on screen, all measurements are read before anything is written, hidden chapter panels and anything behind an open drawer stay still.
+
+- A moving headline gets its own GPU layer while it moves (and loses it at rest), so moving it never repaints the type; once settled it sits on whole device pixels.
+- Cost on the owner's laptop (1920 × 1200, Chromium, integrated Radeon): the engine takes 0.2 ms a frame, 0.6 ms at the 95th percentile, while the film scrolls under a moving mouse. In six alternating benchmark pairs the film showed a median of 50.4 new frames a second with every effect on and 51.1 with only the cursor trail; scrolling the equipment section with the pointer over the pictures held 59.6–60.2 frames a second either way.
+
+`tests/motion_check.py` checks all of this in a headed browser.
+
 ## Media
 
 `MEDIA.md` lists every source and output, the boundary checks, the pillar ghosting fix and the encode settings. Rebuild with `npm run media` (needs FFmpeg and Python 3 with OpenCV).

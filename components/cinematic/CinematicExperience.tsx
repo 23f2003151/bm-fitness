@@ -164,14 +164,7 @@ function Journey() {
 
   const skip = useCallback(() => scrollTo("#lab", { offset: -64 }), [scrollTo]);
 
-  // copy drifts a few pixels against the pointer, so it reads as a layer in front of the film
-  const stage = useRef<HTMLDivElement>(null);
-  const onPointerMove = useCallback((e: React.PointerEvent) => {
-    const el = stage.current;
-    if (!el || e.pointerType !== "mouse") return;
-    el.style.setProperty("--px", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-    el.style.setProperty("--py", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
-  }, []);
+  // the overlay copy's drift against the pointer (.depth) is driven by lib/pointerMotion.ts
   const showFilm = mode === "video" && covered;
 
   return (
@@ -185,8 +178,6 @@ function Journey() {
       style={{ height: `calc(${SCROLL_VH}svh + 100svh)` }}
     >
       <div
-        ref={stage}
-        onPointerMove={onPointerMove}
         className="sticky top-0 h-[100svh] w-full overflow-hidden [--box-h:min(115vw,calc(100svh-56px-23rem))] short-portrait:[--box-h:min(115vw,calc(100svh-56px-19rem))]"
       >
         {/* footage: full bleed in landscape, a 4:5 window under the nav in portrait */}

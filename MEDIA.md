@@ -2,6 +2,23 @@
 
 All footage was generated with Google Flow (Veo). Flow's visible watermark is left in place in every frame.
 
+## Visible watermarks (audit, 21 Dec 2026)
+
+Two marks are burned into the footage by Google: a four-pointed sparkle at about x 1159, y 600 of the 1280 × 720 frame, and a small "Veo" wordmark in the bottom-right corner. Both sit at the same place in every frame whatever the camera does, and each source clip's Content Credentials (C2PA) record two "Added visible watermark" steps by Google. No component, stylesheet or overlay on the site draws either mark.
+
+| Asset | Sparkle | "Veo" |
+|---|---|---|
+| `media-source/showroom/01-02…`, `03-04…`, `05-06…` (Flow originals) | every frame | every frame |
+| `media-source/showroom/chest-press-demo.mp4` (Flow original) | every frame | no |
+| `showroom-desktop.mp4`, `showroom-1280.mp4` | every frame | every frame |
+| `chest-press-detail.mp4`, `chest-press-detail.webp` | yes | no |
+| `poster-opening.*`, `poster-finale.webp`, all seven landscape stills | yes | yes |
+| `showroom-portrait.mp4` | only 37 s to 44 s, where the crop reaches the sparkle | no |
+| `stills/press-portrait.webp` | yes | no |
+| the other six portrait stills, both portrait posters | no (cropped out) | no |
+
+There is no watermark-free version of these files. Flow's "Visible watermarking" switch, added in August 2026, only affects new generations. Google's help pages say accounts in India get the switch only with Google AI Ultra; otherwise the mark is applied automatically. The marks are left exactly as Flow made them.
+
 ## Sources (`media-source/showroom/`, never modified)
 
 | File | Duration | Frames | Format | Used for |

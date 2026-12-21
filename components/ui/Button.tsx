@@ -1,7 +1,6 @@
 "use client";
 import { ArrowUpRight } from "lucide-react";
-import { forwardRef, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { useFinePointer } from "@/hooks/useMedia";
+import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 type Variant = "champagne" | "ivory" | "outline" | "overlay" | "ghost";
 type Size = "sm" | "md";
@@ -36,47 +35,49 @@ export function ArrowSwap() {
   );
 }
 
-type Common = { variant?: Variant; size?: Size; icon?: ReactNode | false };
+type Common = {
+  variant?: Variant;
+  size?: Size;
+  icon?: ReactNode | false;
+  /** Drawn toward the pointer on desktops (lib/pointerMotion.ts). On by default; the clickable area never moves. */
+  magnetic?: boolean;
+};
 
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & Common & { magnetic?: boolean }>(
-  function Button({ variant = "outline", icon, size = "md", magnetic, className = "", children, ...rest }, ref) {
-    const fine = useFinePointer();
-    const inner = useRef<HTMLSpanElement>(null);
-    const move = (e: React.PointerEvent<HTMLButtonElement>) => {
-      if (!magnetic || !fine || !inner.current) return;
-      const r = e.currentTarget.getBoundingClientRect();
-      const x = (e.clientX - r.left - r.width / 2) / r.width;
-      const y = (e.clientY - r.top - r.height / 2) / r.height;
-      e.currentTarget.style.transform = `translate(${x * 6}px, ${y * 6}px)`;
-      inner.current.style.transform = `translate(${x * 4}px, ${y * 3}px)`;
-    };
-    const leave = (e: React.PointerEvent<HTMLButtonElement>) => {
-      e.currentTarget.style.transform = "";
-      if (inner.current) inner.current.style.transform = "";
-    };
-    return (
-      <button ref={ref} onPointerMove={move} onPointerLeave={leave} className={buttonClass(variant, size, className)} {...rest}>
-        <span ref={inner} className="inline-flex items-center gap-2 transition-transform duration-300 ease-[var(--ease-out-expo)]">
-          {children}
-          {icon !== false && (icon ?? <ArrowSwap />)}
-        </span>
-      </button>
-    );
-  },
-);
+/** Label and arrow; the pointer-motion engine moves this a little further than the pill. */
+function Content({ children, icon }: { children: ReactNode; icon: ReactNode | false | undefined }) {
+  return (
+    <span data-magnetic-content className="inline-flex items-center gap-2">
+      {children}
+      {icon !== false && (icon ?? <ArrowSwap />)}
+    </span>
+  );
+}
+
+const magnet = (on: boolean | undefined, variant: Variant) => (on !== false && variant !== "ghost" ? "button" : undefined);
+
+export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & Common>(function Button(
+  { variant = "outline", icon, size = "md", magnetic, className = "", children, ...rest },
+  ref,
+) {
+  return (
+    <button ref={ref} data-magnetic={magnet(magnetic, variant)} className={buttonClass(variant, size, className)} {...rest}>
+      <Content icon={icon}>{children}</Content>
+    </button>
+  );
+});
 
 export function ButtonLink({
   variant = "outline",
   size = "md",
   icon,
+  magnetic,
   className = "",
   children,
   ...rest
 }: AnchorHTMLAttributes<HTMLAnchorElement> & Common) {
   return (
-    <a className={buttonClass(variant, size, className)} {...rest}>
-      {children}
-      {icon !== false && (icon ?? <ArrowSwap />)}
+    <a data-magnetic={magnet(magnetic, variant)} className={buttonClass(variant, size, className)} {...rest}>
+      <Content icon={icon}>{children}</Content>
     </a>
   );
 }

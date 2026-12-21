@@ -77,7 +77,7 @@ export function HeroOverlay() {
               <span className="h-px w-8 bg-champagne" aria-hidden />
               Private strength showroom
             </p>
-            <h1 className="display mt-5 text-[clamp(64px,9.4vw,184px)] leading-[0.86] text-ivory portrait:mt-3 portrait:text-[clamp(44px,12vw,72px)] short-landscape:mt-0 short-landscape:text-[min(15vh,64px)]">
+            <h1 data-magnetic="text" data-strength="10" className="display mt-5 text-[clamp(64px,9.4vw,184px)] leading-[0.86] text-ivory portrait:mt-3 portrait:text-[clamp(44px,12vw,72px)] short-landscape:mt-0 short-landscape:text-[min(15vh,64px)]">
               <span className="mask">
                 <span className="mask-line" style={i(0)}>
                   Strength.
@@ -93,6 +93,7 @@ export function HeroOverlay() {
             <span data-rule className="mt-7 block h-px w-full origin-left bg-ivory/35 portrait:hidden short-landscape:hidden" aria-hidden />
             <p
               data-fade
+              data-magnetic="text" data-strength="4"
               style={i(1)}
               className="legible mt-6 max-w-[36ch] text-[16px] leading-[1.55] text-ivory/85 xl:text-[17px] portrait:mt-3 portrait:text-[14px] short-portrait:hidden short-landscape:hidden"
             >
@@ -144,6 +145,7 @@ export function ChapterPanels() {
                 {c.label}
               </p>
               <h2
+                data-magnetic="text" data-strength="9"
                 className={`display mt-4 text-[clamp(44px,4.4vw,88px)] leading-[0.88] text-ivory transition-opacity ${on ? "opacity-100 duration-200" : "opacity-0 delay-500 duration-200"} portrait:mt-3 portrait:text-[clamp(34px,10vw,52px)] short-landscape:mt-2 short-landscape:text-[min(10vh,40px)]`}
               >
                 {title.map((line, n) => (
@@ -155,7 +157,7 @@ export function ChapterPanels() {
               <div
                 className={`transition-[opacity,transform] ease-[var(--ease-out-expo)] ${on ? "translate-y-0 opacity-100 delay-200 duration-[900ms]" : passed ? "-translate-y-3 opacity-0 duration-500" : "translate-y-3 opacity-0 duration-500"}`}
               >
-                <p className="legible mt-5 max-w-[38ch] text-[15px] leading-[1.6] text-ivory/85 xl:text-[16px] portrait:mt-3 portrait:text-[14px] short-portrait:hidden short-landscape:hidden">
+                <p data-magnetic="text" data-strength="4" className="legible mt-5 max-w-[38ch] text-[15px] leading-[1.6] text-ivory/85 xl:text-[16px] portrait:mt-3 portrait:text-[14px] short-portrait:hidden short-landscape:hidden">
                   {p.short}
                 </p>
                 <dl className="mt-6 grid grid-cols-3 border-t border-ivory/20 portrait:hidden short-landscape:hidden">
@@ -218,6 +220,7 @@ export function FinaleOverlay() {
           The BM Fitness showroom
         </p>
         <h2
+          data-magnetic="text" data-strength="10"
           className={`display mt-5 text-[clamp(52px,6.2vw,124px)] leading-[0.88] text-ivory transition-opacity ${on ? "opacity-100 duration-200" : "opacity-0 delay-500 duration-200"} portrait:mt-3 portrait:text-[clamp(34px,10vw,52px)] short-landscape:mt-2 short-landscape:text-[min(11vh,48px)]`}
         >
           <Line on={on} passed={false} n={0}>
@@ -230,7 +233,7 @@ export function FinaleOverlay() {
         <div
           className={`transition-[opacity,transform] ease-[var(--ease-out-expo)] ${on ? "translate-y-0 opacity-100 delay-300 duration-[900ms]" : "translate-y-3 opacity-0 duration-500"}`}
         >
-          <p className="legible mt-6 max-w-[40ch] text-[16px] leading-[1.55] text-ivory/85 xl:text-[17px] portrait:mt-3 portrait:text-[14px] short-portrait:hidden short-landscape:hidden">
+          <p data-magnetic="text" data-strength="4" className="legible mt-6 max-w-[40ch] text-[16px] leading-[1.55] text-ivory/85 xl:text-[17px] portrait:mt-3 portrait:text-[14px] short-portrait:hidden short-landscape:hidden">
             Every station in this film stands on one floor. Visit by appointment and try them for yourself.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3 portrait:mt-5 short-landscape:mt-4">

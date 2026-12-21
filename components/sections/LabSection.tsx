@@ -23,11 +23,11 @@ export function LabSection() {
               <span className="h-px w-6 bg-champagne/60" aria-hidden /> The stations
             </p>
           </Reveal>
-          <h2 id="lab-title" className="display mt-6 text-[clamp(46px,5vw,88px)]">
+          <h2 id="lab-title" data-magnetic="text" data-strength="10" className="display mt-6 text-[clamp(46px,5vw,88px)]">
             <Reveal as="span" lines={["Hardware you", "can feel before", "you lift it."]} mutedFrom={2} />
           </h2>
           <Reveal delay={0.15}>
-            <p className="mt-8 max-w-[44ch] text-[16px] leading-relaxed text-stone">
+            <p data-magnetic="text" data-strength="4" className="mt-8 max-w-[44ch] text-[16px] leading-relaxed text-stone">
               Every station in the film stands on the showroom floor. Choose one to see where it sits and what it is for.
             </p>
           </Reveal>
@@ -62,7 +62,7 @@ export function LabSection() {
               <p className="label text-ash">
                 {p.index} — {p.category}
               </p>
-              <h3 className="display mt-3 text-[44px]">{p.name}</h3>
+              <h3 data-magnetic="text" data-strength="7" className="display mt-3 text-[44px]">{p.name}</h3>
               <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-stone">{p.description}</p>
               <div className="mt-8">
                 <SpecTable rows={p.highlights} />
@@ -77,9 +77,9 @@ export function LabSection() {
         <div className="md:col-span-7">
           <div className="md:sticky md:top-24">
             <figure>
-              <div className="relative aspect-[16/10] overflow-hidden bg-coal">
+              <div data-float="frame" className="relative aspect-[16/10] overflow-hidden bg-coal">
                 {products.map((q, i) => (
-                  <div key={q.slug} className={`absolute inset-0 transition-opacity duration-700 ${i === sel ? "opacity-100" : "opacity-0"}`} aria-hidden={i !== sel}>
+                  <div key={q.slug} data-float-inner className={`absolute inset-0 transition-opacity duration-700 ${i === sel ? "opacity-100" : "opacity-0"}`} aria-hidden={i !== sel}>
                     {q.detail && i === sel ? (
                       <DetailVideo src={q.detail.video} poster={q.detail.poster} label={`${q.name} in use`} />
                     ) : (

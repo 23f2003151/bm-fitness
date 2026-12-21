@@ -100,7 +100,7 @@ export function ProductDrawerProvider({ children }: { children: ReactNode }) {
               </button>
             </div>
             {/* the picture settles from a slight zoom and the text follows, once the panel has arrived */}
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-graphite">
+            <div data-float="frame" className="relative aspect-[16/9] w-full overflow-hidden bg-graphite">
               <div
                 className={`absolute inset-0 transition-transform duration-[1400ms] ease-[var(--ease-out-expo)] ${shown ? "scale-100" : "scale-[1.08]"}`}
               >
@@ -121,7 +121,7 @@ export function ProductDrawerProvider({ children }: { children: ReactNode }) {
               className={`space-y-8 px-6 pb-10 pt-8 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] md:px-8 ${shown ? "translate-y-0 opacity-100 delay-200" : "translate-y-4 opacity-0"}`}
             >
               <div>
-                <h2 id="drawer-title" className="display text-[56px] leading-[0.9]">
+                <h2 id="drawer-title" data-magnetic="text" data-strength="8" className="display text-[56px] leading-[0.9]">
                   {product.name}
                 </h2>
                 <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-stone">{product.description}</p>
