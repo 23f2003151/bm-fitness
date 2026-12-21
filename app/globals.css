@@ -120,6 +120,32 @@
   }
 }
 
+/* Champagne Flow cursor trail canvas (components/effects/PremiumCursor.tsx). It sits in
+   the top layer as a manual popover; these rules undo the popover's default box. */
+/* a small tile moved by transform to wherever the trail is (see lib/champagneFlow.ts); its size is set from JS */
+.champagne-flow {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 640px;
+  height: 640px;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2147483647;
+  transform: translate3d(-100000px, -100000px, 0);
+  will-change: transform;
+  contain: strict;
+}
+.champagne-flow::backdrop {
+  display: none;
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;

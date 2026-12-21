@@ -47,6 +47,24 @@ Set `NEXT_PUBLIC_SITE_URL` to the public URL for correct social previews.
 
 **Motion.** Reduced motion (Windows: Settings > Accessibility > Visual effects > Animation effects) gets the still version, with a note explaining why and a Film switch to play it anyway. On desktop the rail has the same switch to turn the film off. The choice is remembered in the browser.
 
+## Champagne Flow cursor trail
+
+A fine ribbon of light follows the mouse on desktops: an ivory core, a soft champagne glow and a muted gold edge, tapering and fading over about a quarter to half a second (longer when the mouse moves fast). It brightens slightly over links and buttons, and a small ring marks a click. The native pointer is unchanged.
+
+| File | Role |
+|---|---|
+| `data/cursor.ts` | Every setting: colours, widths, opacities, lifetime, taper, strands, hover boost, ripple, buffer size, DPR cap |
+| `lib/champagneFlow.ts` | Drawing and input handling, no React |
+| `components/effects/PremiumCursor.tsx` | Mounts it once in `app/layout.tsx`, only where it should run |
+
+- Runs only with a mouse or trackpad that can hover. It is off on touch devices, with reduced motion, and when the film is switched off.
+- To switch it off: set `enabled: false` in `data/cursor.ts`, or set `NEXT_PUBLIC_PREMIUM_CURSOR=off` before building. Add `?cursor=off` to the address to compare without it for one visit. Nothing else depends on it.
+- It draws on its own transparent canvas with `pointer-events: none`, in the browser's top layer (a manual popover), so it also shows over the product drawer. It never takes clicks, scrolling, selection or dragging.
+- It pauses over form fields, for 1.2 s after typing in one, and while the mouse button is held to select text or drag. It clears when the pointer leaves the window or the window loses focus.
+- Cost: samples go into a fixed 48-point buffer; the animation loop runs only while the trail is visible and stops, hiding the canvas, once it has faded. On the owner's laptop one frame of drawing takes 0.2 to 0.3 ms (0.4 to 0.6 ms at the 95th percentile).
+
+`tests/cursor_check.py` checks the behaviour in a headed browser, and `tests/cursor_look.py` captures the trail mid-gesture for tuning.
+
 ## Media
 
 `MEDIA.md` lists every source and output, the boundary checks, the pillar ghosting fix and the encode settings. Rebuild with `npm run media` (needs FFmpeg and Python 3 with OpenCV).
@@ -63,7 +81,7 @@ python3 tests/viewports.py http://localhost:3000      # 11 screen sizes, clipped
 python3 tests/perf.py http://localhost:3000           # load metrics, throttled mobile
 ```
 
-`tests/bench_inpage.js` measures how the film follows the wheel in a real browser: open `http://localhost:3000/?trace`, paste the file into the console, and it reports frames shown per second, how far the frame on screen trails the scroll, and wheel-to-footage delay. `tests/run_bench.py` runs it in headed Chrome. `tests/record_walkthrough.py` screen-records a walk through the film.
+`tests/bench_inpage.js` measures how the film follows the wheel in a real browser: open `http://localhost:3000/?trace`, paste the file into the console, and it reports frames shown per second, how far the frame on screen trails the scroll, and wheel-to-footage delay. Set `window.__bmBenchPointer = true` first to sweep a fast mouse path at the same time. `tests/run_bench.py` runs it in headed Chrome. `tests/record_walkthrough.py` screen-records a walk through the film.
 
 ### Results on 21 Dec 2026
 

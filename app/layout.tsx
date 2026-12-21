@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ProductDrawerProvider } from "@/components/products/ProductDrawer";
+import { PremiumCursor } from "@/components/effects/PremiumCursor";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll>
           <ProductDrawerProvider>{children}</ProductDrawerProvider>
         </SmoothScroll>
+        <PremiumCursor />
       </body>
     </html>
   );

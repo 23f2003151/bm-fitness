@@ -11,6 +11,10 @@
 //   wheel_to_*_ms   when half the gesture's distance was reached: wheel -> scroll, wheel -> footage
 //   settle          ms from the last wheel event until the exact final frame shows
 //   raf p95         ms between animation frames
+//
+// Set window.__bmBenchPointer = true first to sweep a fast synthetic mouse path
+// (two pointermove events per frame, about 2,500 px/s) during every gesture, to
+// load the page's cursor effect at the same time as the film.
 (async () => {
   const FPS = 24,
     DUR = 50;
@@ -66,9 +70,29 @@
     );
   };
 
+  const POINTER = window.__bmBenchPointer === true;
+  let sweeping = false;
+  const mover = () => {
+    if (!sweeping) return;
+    const s = performance.now() / 1000;
+    for (let k = 0; k < 2; k++) {
+      const a = s * 5.2 + k * 0.035;
+      const x = innerWidth / 2 + Math.cos(a) * innerWidth * 0.28 + Math.sin(a * 2.3) * 60;
+      const y = innerHeight / 2 + Math.sin(a * 1.3) * innerHeight * 0.25;
+      document.body.dispatchEvent(
+        new PointerEvent("pointermove", { bubbles: true, clientX: x, clientY: y, pointerType: "mouse", pointerId: 1, isPrimary: true }),
+      );
+    }
+    requestAnimationFrame(mover);
+  };
+
   const results = {};
   async function gesture(name, steps) {
     await wait(1400);
+    if (POINTER) {
+      sweeping = true;
+      requestAnimationFrame(mover);
+    }
     const t0 = performance.now();
     const startScroll = scrollY,
       startWheel = wheelSum;
@@ -78,6 +102,7 @@
     }
     const tLast = performance.now();
     await wait(1800);
+    sweeping = false;
     const t1 = performance.now();
     frames.sort((a, b) => a[0] - b[0]);
     const seg = rows.filter((r) => r[0] >= t0 && r[0] <= t1);
@@ -177,5 +202,12 @@
   await gesture("fling_down", rep(25, [140, 16]));
   await gesture("fling_up", rep(25, [-140, 16]));
   stop = true;
-  return { viewport: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, mode: el.dataset.mode, engine: el.dataset.engine || "video", results };
+  return {
+    viewport: `${innerWidth}x${innerHeight}@${devicePixelRatio}`,
+    mode: el.dataset.mode,
+    engine: el.dataset.engine || "video",
+    pointer: POINTER,
+    cursor: window.__bmCursorStats ? window.__bmCursorStats() : null,
+    results,
+  };
 })();
