@@ -1,0 +1,23 @@
+# Local PostgreSQL for development and tests: `docker compose up -d`.
+# Creates the bm_fitness database and an empty bm_fitness_test database for `npm run test:api`.
+# The password is for this local container only; never reuse it for a hosted database.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: bm
+      POSTGRES_PASSWORD: bm-local-only
+      POSTGRES_DB: bm_fitness
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - bm-postgres:/var/lib/postgresql/data
+      - ./scripts/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bm -d bm_fitness"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  bm-postgres:

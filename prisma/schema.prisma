@@ -1,0 +1,87 @@
+// BM Fitness enquiries. PostgreSQL through Prisma ORM 7 (driver adapter: @prisma/adapter-pg).
+// The connection URL lives in prisma.config.ts, not here. See BACKEND.md for the design.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../lib/generated/prisma"
+  // cjs: the Playwright test runner and tsx load this repo as CommonJS (no "type": "module")
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// What the visitor wants. Matches the "I'd like" choice on the form.
+enum EnquiryCategory {
+  SHOWROOM_VISIT
+  PRICING
+  QUESTION
+
+  @@map("enquiry_category")
+}
+
+/// Where the enquiry is in the team's follow-up.
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+  /// Saved but held back: too many links, or similar. Never notified.
+  SPAM
+
+  @@map("enquiry_status")
+}
+
+/// The owner's email notification. The database row is the record; the email is a copy.
+enum NotificationStatus {
+  /// No notification service is configured.
+  NOT_REQUIRED
+  PENDING
+  SENT
+  /// The last attempt failed; `npm run enquiries:notify` retries it.
+  FAILED
+
+  @@map("notification_status")
+}
+
+/// One product enquiry or showroom visit request. Never served by any public route.
+model Enquiry {
+  id                   String             @id @default(uuid(7)) @db.Uuid
+  /// Short code shown to the visitor, e.g. BM-7K3Q9X. Not guessable from the id.
+  reference            String             @unique @db.VarChar(16)
+  category             EnquiryCategory
+  /// Slug from data/products.ts; null means "the whole floor".
+  equipmentSlug        String?            @map("equipment_slug") @db.VarChar(64)
+  name                 String             @db.VarChar(100)
+  email                String             @db.VarChar(254)
+  phone                String?            @db.VarChar(32)
+  message              String             @db.VarChar(2000)
+  status               EnquiryStatus      @default(NEW)
+  /// Saved while ENQUIRY_MODE=demo: synthetic test data, not a real visitor.
+  isDemo               Boolean            @default(false) @map("is_demo")
+  /// Sent by the form with every attempt, so a retried request cannot create a second row.
+  idempotencyKey       String             @unique @map("idempotency_key") @db.Uuid
+  /// SHA-256 of the normalised email, category, equipment and message: finds repeats sent from a fresh page.
+  contentHash          String             @map("content_hash") @db.Char(64)
+  notificationStatus   NotificationStatus @default(NOT_REQUIRED) @map("notification_status")
+  notificationAttempts Int                @default(0) @map("notification_attempts")
+  notifiedAt           DateTime?          @map("notified_at") @db.Timestamptz(3)
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([contentHash, createdAt])
+  @@index([notificationStatus, createdAt])
+  @@map("enquiries")
+}
+
+/// Fixed-window counters for rate limiting. `key` is an HMAC of the client address, never the address.
+model RateLimitBucket {
+  key         String   @db.Char(64)
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+  count       Int      @default(1)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_buckets")
+}

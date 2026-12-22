@@ -5,6 +5,7 @@ import { CollectionSection } from "@/components/sections/CollectionSection";
 import { AboutSection, TechnologySection, VisitSection } from "@/components/sections/BrandSections";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/sections/Footer";
+import { publicConfig } from "@/lib/enquiries/config";
 
 export default function Home() {
   return (
@@ -20,7 +21,8 @@ export default function Home() {
         <AboutSection />
         <TechnologySection />
         <VisitSection />
-        <ContactSection />
+        {/* the mode and privacy link only: no secret leaves the server */}
+        <ContactSection config={publicConfig()} />
       </main>
       <Footer />
     </>
