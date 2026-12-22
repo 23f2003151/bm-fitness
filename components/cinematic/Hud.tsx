@@ -64,14 +64,14 @@ export function Hud({ jumpTo, onSkip }: { jumpTo: (i: number) => void; onSkip: (
             role="switch"
             aria-checked="true"
             onClick={() => switchFilm(false)}
-            className="label hidden items-center gap-2 text-ivory/70 transition-colors hover:text-champagne md:flex"
+            className="label hidden items-center gap-2 text-ivory/70 transition-colors hover:text-champagne md:flex pointer-coarse:-my-[7px] pointer-coarse:py-[7px]"
           >
             <span className="relative inline-block h-3 w-5 rounded-full bg-champagne/80" aria-hidden>
               <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-night" />
             </span>
             Film
           </button>
-          <button onClick={onSkip} className="label flex items-center gap-2 text-ivory/80 transition-colors hover:text-champagne">
+          <button onClick={onSkip} className="label flex items-center gap-2 text-ivory/80 transition-colors hover:text-champagne pointer-coarse:-my-[7px] pointer-coarse:py-[7px]">
             Skip film <ArrowDown className="size-3.5" strokeWidth={1.75} />
           </button>
         </div>
