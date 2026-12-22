@@ -77,7 +77,7 @@ export function HeroOverlay() {
               <span className="h-px w-8 bg-champagne" aria-hidden />
               Private strength showroom
             </p>
-            <h1 data-magnetic="text" data-strength="10" className="display mt-5 text-[clamp(64px,9.4vw,184px)] leading-[0.86] text-ivory portrait:mt-3 portrait:text-[clamp(44px,12vw,72px)] short-landscape:mt-0 short-landscape:text-[min(15vh,64px)]">
+            <h1 data-magnetic="text" data-strength="10" className="display mt-5 [--fs:clamp(64px,9.4vw,184px)] [--lh:0.86] text-ivory portrait:mt-3 portrait:[--fs:clamp(44px,12vw,72px)] short-landscape:mt-0 short-landscape:[--fs:min(15vh,64px)]">
               <span className="mask">
                 <span className="mask-line" style={i(0)}>
                   Strength.
@@ -146,7 +146,7 @@ export function ChapterPanels() {
               </p>
               <h2
                 data-magnetic="text" data-strength="9"
-                className={`display mt-4 text-[clamp(44px,4.4vw,88px)] leading-[0.88] text-ivory transition-opacity ${on ? "opacity-100 duration-200" : "opacity-0 delay-500 duration-200"} portrait:mt-3 portrait:text-[clamp(34px,10vw,52px)] short-landscape:mt-2 short-landscape:text-[min(10vh,40px)]`}
+                className={`display mt-4 [--fs:clamp(44px,4.4vw,88px)] [--lh:0.88] text-ivory transition-opacity ${on ? "opacity-100 duration-200" : "opacity-0 delay-500 duration-200"} portrait:mt-3 portrait:[--fs:clamp(34px,10vw,52px)] short-landscape:mt-2 short-landscape:[--fs:min(10vh,40px)]`}
               >
                 {title.map((line, n) => (
                   <Line key={n} on={on} passed={passed} n={n}>
@@ -164,7 +164,7 @@ export function ChapterPanels() {
                   {p.highlights.map((h, n) => (
                     <div key={h.label} className={`pt-3 ${n ? "border-l border-ivory/20 pl-4" : "pr-4"}`}>
                       <dt className="label text-[10px] text-ivory/50">{h.label}</dt>
-                      <dd className="mt-1.5 font-display text-[16px] font-medium uppercase leading-tight tracking-[0.03em] text-ivory">{h.value}</dd>
+                      <dd className="mt-1.5 type-data [--fs:16px] leading-tight text-ivory">{h.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -195,7 +195,7 @@ function Line({ on, passed, n, children }: { on: boolean; passed: boolean; n: nu
   return (
     <span className="mask">
       <span
-        className={`mask-line transition-transform ease-[var(--ease-out-expo)] ${on ? "translate-y-0 duration-[1100ms]" : passed ? "-translate-y-[118%] duration-[600ms]" : "translate-y-[118%] duration-[600ms]"}`}
+        className={`mask-line transition-transform ease-[var(--ease-out-expo)] ${on ? "translate-y-0 duration-[1100ms]" : passed ? "-translate-y-(--mask-travel) duration-[600ms]" : "translate-y-(--mask-travel) duration-[600ms]"}`}
         style={{ transitionDelay: on ? `${0.06 + n * 0.09}s` : `${n * 0.04}s` }}
       >
         {children}
@@ -221,7 +221,7 @@ export function FinaleOverlay() {
         </p>
         <h2
           data-magnetic="text" data-strength="10"
-          className={`display mt-5 text-[clamp(52px,6.2vw,124px)] leading-[0.88] text-ivory transition-opacity ${on ? "opacity-100 duration-200" : "opacity-0 delay-500 duration-200"} portrait:mt-3 portrait:text-[clamp(34px,10vw,52px)] short-landscape:mt-2 short-landscape:text-[min(11vh,48px)]`}
+          className={`display mt-5 [--fs:clamp(52px,6.2vw,124px)] [--lh:0.88] text-ivory transition-opacity ${on ? "opacity-100 duration-200" : "opacity-0 delay-500 duration-200"} portrait:mt-3 portrait:[--fs:clamp(34px,10vw,52px)] short-landscape:mt-2 short-landscape:[--fs:min(11vh,48px)]`}
         >
           <Line on={on} passed={false} n={0}>
             Precision you

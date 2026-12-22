@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <p className="label mt-10 text-champagne">
               {p.index} — {p.category}
             </p>
-            <h1 data-magnetic="text" data-strength="10" className="display mt-4 text-[clamp(60px,8vw,132px)]">{p.name}</h1>
+            <h1 data-magnetic="text" data-strength="10" className="display mt-4 [--fs:clamp(60px,8vw,132px)]">{p.name}</h1>
             <p className="mt-6 max-w-[48ch] text-[17px] leading-relaxed text-stone">{p.description}</p>
             <div className="mt-10">
               <SpecTable rows={p.highlights} />

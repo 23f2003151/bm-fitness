@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/barlow-condensed/500.css";
-import "@fontsource/barlow-condensed/600.css";
-import "@fontsource-variable/inter/index.css";
-import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ProductDrawerProvider } from "@/components/products/ProductDrawer";
 import { PremiumCursor } from "@/components/effects/PremiumCursor";
 import { PointerMotionField } from "@/components/effects/PointerMotionField";
+import { fontVariables } from "./fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -28,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         {/* apply the visitor's film on/off choice before first paint */}
         <script

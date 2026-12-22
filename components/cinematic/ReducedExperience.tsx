@@ -22,7 +22,7 @@ export function ReducedExperience() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_58%_60%_at_22%_70%,rgba(11,11,10,0.66)_0%,rgba(11,11,10,0.36)_45%,rgba(11,11,10,0)_76%)] portrait:bg-[linear-gradient(0deg,rgba(11,11,10,0.92)_0%,rgba(11,11,10,0.5)_45%,rgba(11,11,10,0.1)_80%)]" />
         <div className="absolute bottom-[14vh] left-[var(--gutter)] right-[var(--gutter)] max-w-[760px]">
           <p className="label text-stone">BM Fitness · Private strength showroom</p>
-          <h1 className="display mt-5 text-[clamp(56px,8.8vw,164px)]">
+          <h1 className="display mt-5 [--fs:clamp(56px,8.8vw,164px)]">
             Strength.
             <br />
             <span className="text-champagne">Engineered.</span>
@@ -74,7 +74,7 @@ export function ReducedExperience() {
                   <p className="label text-champagne">
                     {p.index} — {c.label}
                   </p>
-                  <h2 className="display mt-3 text-[52px]">{p.name}</h2>
+                  <h2 className="display title mt-3 [--fs:52px]">{p.name}</h2>
                   <p className="mt-3 text-[15px] leading-relaxed text-stone">{p.short}</p>
                   <Button variant="outline" size="sm" className="mt-6" onClick={() => open(p.slug)}>
                     View details

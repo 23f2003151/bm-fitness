@@ -95,7 +95,7 @@ export function ContactSection() {
               <span className="h-px w-6 bg-champagne/60" aria-hidden /> Contact · Product inquiry
             </p>
           </Reveal>
-          <h2 id="contact-title" data-magnetic="text" data-strength="10" className="display mt-6 whitespace-nowrap text-[clamp(46px,5.4vw,92px)]">
+          <h2 id="contact-title" data-magnetic="text" data-strength="10" className="display mt-6 whitespace-nowrap [--fs:clamp(46px,5.4vw,92px)]">
             <Reveal as="span" lines={["Train on it", "before you", "decide."]} mutedFrom={2} />
           </h2>
           <Reveal delay={0.15}>
@@ -111,7 +111,7 @@ export function ContactSection() {
               <span className="grid size-10 place-items-center rounded-full bg-champagne text-night">
                 <Check className="size-5" strokeWidth={2} />
               </span>
-              <h3 className="display mt-6 text-[44px]">Message received.</h3>
+              <h3 className="display title mt-6 [--fs:44px]">Message received.</h3>
               <p className="mt-3 text-[15px] text-stone">Thank you. We&rsquo;ll reply to the email address you gave us.</p>
               <Button variant="outline" size="sm" icon={false} className="mt-8" onClick={() => setStatus({ kind: "idle" })}>
                 Send another

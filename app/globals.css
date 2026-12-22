@@ -13,12 +13,75 @@
   --color-rule: rgba(239, 232, 220, 0.12);
   --color-rule-strong: rgba(239, 232, 220, 0.24);
 
-  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* families come from the type tokens below */
+  --font-display: var(--type-display-family);
+  --font-sans: var(--type-body-family);
+  --font-mono: var(--type-mono-family);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   Typography tokens: the Foundry system. Every role on the site reads these;
+   nothing else names a typeface.
+     Big Shoulders Display  headlines, chapters, section titles, equipment names, logo
+     Archivo                body, navigation, buttons, equipment data
+     JetBrains Mono         small technical labels
+   The families come from next/font (app/fonts.ts) as --font-big-shoulders,
+   --font-archivo and --font-jetbrains. Licences: FONTS.md.
+
+   Sizes stay on each element as --fs (headlines, data) and --btn-fs (buttons);
+   the *-scale tokens size the faces against them, so the proportions between
+   headlines are kept.
+   --------------------------------------------------------------------------- */
+:root {
+  --type-display-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --type-display-weight: 640;
+  --type-display-tracking: 0.012em;
+  --type-display-leading: 1; /* multiplies each element's --lh */
+  --type-display-scale: 0.98; /* multiplies each element's --fs */
+  /* station and product names: a touch lighter and more open than headlines */
+  --type-title-weight: 620;
+  --type-title-tracking: 0.018em;
+
+  --type-data-family: var(--font-archivo), "Arial", sans-serif;
+  --type-data-weight: 620;
+  --type-data-stretch: 75%;
+  --type-data-tracking: 0.04em;
+  --type-data-scale: 0.9;
+
+  --type-nav-family: var(--font-archivo), "Arial", sans-serif;
+  --type-nav-weight: 560;
+  --type-nav-stretch: 87.5%;
+  --type-nav-size: 12.5px;
+  --type-nav-tracking: 0.14em;
+  --type-logo-family: var(--type-display-family);
+  --type-logo-weight: 760;
+  --type-logo-size: 17px;
+  --type-logo-tracking: 0.2em;
+  --type-mark-family: var(--type-display-family);
+  --type-mark-weight: 850;
+
+  --type-label-family: var(--font-jetbrains), ui-monospace, monospace;
+  --type-label-weight: 500;
+  --type-label-size: 11px;
+  --type-label-tracking: 0.12em;
+
+  --type-body-family: var(--font-archivo), "Arial", sans-serif;
+  --type-body-weight: 400;
+  --type-mono-family: var(--type-label-family);
+
+  --type-button-family: var(--type-body-family);
+  --type-button-weight: 620;
+  --type-button-stretch: 87.5%;
+  --type-button-tracking: 0.07em;
+  --type-button-scale: 0.9;
+
+  /* the clip around a revealing line, and how far the line travels in */
+  --mask-top: -0.02em;
+  --mask-bottom: -0.1em;
+  --mask-travel: 118%;
 }
 
 /* short screens get a leaner overlay: phones held sideways, small phones upright */
@@ -50,8 +113,8 @@
   body {
     background: var(--color-night);
     color: var(--color-ivory);
-    font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    font-family: var(--type-body-family);
+    font-weight: var(--type-body-weight);
   }
   ::selection {
     background: var(--color-champagne);
@@ -66,19 +129,63 @@
 @layer components {
   /* small technical label */
   .label {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--type-label-family);
+    font-size: var(--type-label-size);
     line-height: 1.3;
-    font-weight: 500;
-    letter-spacing: 0.16em;
+    font-weight: var(--type-label-weight);
+    letter-spacing: var(--type-label-tracking);
     text-transform: uppercase;
   }
+  /* headlines: set the size on the element as --fs and, if it differs from 0.9,
+     the line height as --lh; the tokens do the rest */
   .display {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--type-display-family);
+    font-weight: var(--type-display-weight);
     text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: 0.005em;
+    font-size: calc(var(--fs, 1em) * var(--type-display-scale));
+    line-height: calc(var(--lh, 0.9) * var(--type-display-leading));
+    letter-spacing: var(--type-display-tracking);
+  }
+  /* station and product names */
+  .display.title {
+    font-weight: var(--type-title-weight);
+    letter-spacing: var(--type-title-tracking);
+  }
+  /* equipment data: the size stays on the element as --fs */
+  .type-data {
+    font-family: var(--type-data-family);
+    font-weight: var(--type-data-weight);
+    font-stretch: var(--type-data-stretch);
+    letter-spacing: var(--type-data-tracking);
+    text-transform: uppercase;
+    font-size: calc(var(--fs, 1em) * var(--type-data-scale));
+  }
+  .type-nav {
+    font-family: var(--type-nav-family);
+    font-weight: var(--type-nav-weight);
+    font-stretch: var(--type-nav-stretch);
+    font-size: var(--type-nav-size);
+    letter-spacing: var(--type-nav-tracking);
+    text-transform: uppercase;
+  }
+  .type-logo {
+    font-family: var(--type-logo-family);
+    font-weight: var(--type-logo-weight);
+    font-size: var(--type-logo-size);
+    letter-spacing: var(--type-logo-tracking);
+    text-transform: uppercase;
+  }
+  .type-mark {
+    font-family: var(--type-mark-family);
+    font-weight: var(--type-mark-weight);
+  }
+  .type-button {
+    font-family: var(--type-button-family);
+    font-weight: var(--type-button-weight);
+    font-stretch: var(--type-button-stretch);
+    letter-spacing: var(--type-button-tracking);
+    text-transform: uppercase;
+    font-size: calc(var(--btn-fs, 14px) * var(--type-button-scale));
   }
   .num {
     font-variant-numeric: tabular-nums;
@@ -110,7 +217,7 @@
      never lose its last letters sideways */
   .mask {
     display: block;
-    clip-path: inset(-0.02em -100vw -0.1em -100vw);
+    clip-path: inset(var(--mask-top) -100vw var(--mask-bottom) -100vw);
     padding-bottom: 0.06em;
     margin-bottom: -0.06em;
   }
@@ -171,7 +278,7 @@
 }
 @keyframes rise {
   from {
-    transform: translateY(118%);
+    transform: translateY(var(--mask-travel, 118%));
   }
   to {
     transform: none;
