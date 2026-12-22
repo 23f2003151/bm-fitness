@@ -13,7 +13,7 @@
   --color-rule: rgba(239, 232, 220, 0.12);
   --color-rule-strong: rgba(239, 232, 220, 0.24);
 
-  /* families come from the type tokens below, so a typography direction switches them everywhere */
+  /* families come from the type tokens below */
   --font-display: var(--type-display-family);
   --font-sans: var(--type-body-family);
   --font-mono: var(--type-mono-family);
@@ -23,210 +23,65 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Typography tokens. Every role on the site reads these; nothing else names a
-   typeface. :root holds the original system (Barlow Condensed, Inter, IBM Plex
-   Mono). A direction is a block that overrides some of them, switched with
-   html[data-type] (see app/layout.tsx).
+   Typography tokens: the Foundry system. Every role on the site reads these;
+   nothing else names a typeface.
+     Big Shoulders Display  headlines, chapters, section titles, equipment names, logo
+     Archivo                body, navigation, buttons, equipment data
+     JetBrains Mono         small technical labels
+   The families come from next/font (app/fonts.ts) as --font-big-shoulders,
+   --font-archivo and --font-jetbrains. Licences: FONTS.md.
 
-   Sizes stay on each element as --fs (display) and --btn-fs (buttons); a
-   direction scales them with --type-*-scale, so proportions between headlines
-   are kept while a wider or narrower face gets the room it needs.
+   Sizes stay on each element as --fs (headlines, data) and --btn-fs (buttons);
+   the *-scale tokens size the faces against them, so the proportions between
+   headlines are kept.
    --------------------------------------------------------------------------- */
 :root {
-  --font-barlow: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --font-inter: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-plex-mono: "IBM Plex Mono", ui-monospace, monospace;
-
-  /* headlines: hero, chapters, sections, product pages */
-  --type-display-family: var(--font-barlow);
-  --type-display-weight: 500;
-  --type-display-stretch: 100%;
-  --type-display-style: normal;
-  --type-display-case: uppercase;
-  --type-display-tracking: 0.005em;
-  --type-display-leading: 1; /* multiplies each element's --lh */
-  --type-display-scale: 1; /* multiplies each element's --fs */
-  /* smaller headlines: equipment names, drawer and card titles */
-  --type-title-family: var(--type-display-family);
-  --type-title-weight: var(--type-display-weight);
-  --type-title-stretch: var(--type-display-stretch);
-  --type-title-case: var(--type-display-case);
-  --type-title-tracking: var(--type-display-tracking);
-  --type-title-scale: var(--type-display-scale);
-  /* the accent line of a headline (the champagne second line of the hero) */
-  --type-accent-style: normal;
-  /* equipment data: spec values, chapter highlights, station meta */
-  --type-data-family: var(--font-barlow);
-  --type-data-weight: 500;
-  --type-data-stretch: 100%;
-  /* --type-data-tracking is left unset here: each data element keeps its own original tracking through --tr */
-  --type-data-scale: 1;
-  /* navigation and wordmark */
-  --type-nav-family: var(--font-barlow);
-  --type-nav-weight: 500;
-  --type-nav-stretch: 100%;
-  --type-nav-size: 14px;
-  --type-nav-tracking: 0.14em;
-  --type-nav-case: uppercase;
-  --type-logo-family: var(--font-barlow);
-  --type-logo-weight: 600;
-  --type-logo-stretch: 100%;
-  --type-logo-size: 15px;
-  --type-logo-tracking: 0.22em;
-  --type-mark-family: var(--font-barlow);
-  --type-mark-weight: 700;
-  --type-mark-stretch: 100%;
-  /* small technical labels, the chapter counter, form labels */
-  --type-label-family: var(--font-plex-mono);
-  --type-label-weight: 500;
-  --type-label-size: 11px;
-  --type-label-tracking: 0.16em;
-  /* running text, form fields */
-  --type-body-family: var(--font-inter);
-  --type-body-weight: 400;
-  --type-body-stretch: 100%;
-  --type-body-features: "ss01", "cv11";
-  --type-mono-family: var(--font-plex-mono);
-  /* buttons */
-  --type-button-family: var(--type-body-family);
-  --type-button-weight: 500;
-  --type-button-stretch: 100%;
-  --type-button-tracking: -0.005em;
-  --type-button-case: none;
-  --type-button-scale: 1;
-  /* line reveals: how far a masked line travels, and how much room the mask
-     leaves above the cap height and below the baseline */
-  --mask-top: -0.02em;
-  --mask-bottom: -0.1em;
-  --mask-travel: 118%;
-}
-
-/* A · Gallery: architectural luxury. Mona Sans, one variable family from
-   condensed to expanded: light expanded capitals for headlines, regular width
-   for reading, semi-condensed for data; Martian Mono for technical labels */
-html[data-type="gallery"] {
-  --type-display-family: var(--font-mona), "Arial", sans-serif;
-  --type-display-weight: 340;
-  --type-display-stretch: 125%;
-  --type-display-tracking: 0.01em;
-  --type-display-leading: 1.1;
-  --type-display-scale: 0.62;
-  --type-title-weight: 420;
-  --type-title-scale: 0.6;
-  --type-data-family: var(--font-mona), "Arial", sans-serif;
-  --type-data-weight: 500;
-  --type-data-stretch: 87.5%;
-  --type-data-tracking: 0.05em;
-  --type-data-scale: 0.86;
-  --type-nav-family: var(--font-mona), "Arial", sans-serif;
-  --type-nav-weight: 500;
-  --type-nav-stretch: 112.5%;
-  --type-nav-size: 11.5px;
-  --type-nav-tracking: 0.18em;
-  --type-logo-family: var(--font-mona), "Arial", sans-serif;
-  --type-logo-weight: 600;
-  --type-logo-stretch: 125%;
-  --type-logo-size: 13px;
-  --type-logo-tracking: 0.26em;
-  --type-mark-family: var(--font-mona), "Arial", sans-serif;
-  --type-mark-weight: 750;
-  --type-mark-stretch: 100%;
-  --type-label-family: var(--font-martian), ui-monospace, monospace;
-  --type-label-weight: 400;
-  --type-label-size: 10px;
-  --type-label-tracking: 0.12em;
-  --type-body-family: var(--font-mona), "Arial", sans-serif;
-  --type-body-features: normal;
-  --type-mono-family: var(--font-martian), ui-monospace, monospace;
-  --type-button-weight: 520;
-  --type-button-tracking: 0.005em;
-}
-
-/* B · Cinema: editorial luxury. Instrument Serif headlines in sentence case with
-   an italic accent, Instrument Sans for everything you read and press (its
-   condensed width for equipment data), Fragment Mono for labels */
-html[data-type="cinema"] {
-  --type-display-family: var(--font-instrument-serif), "Times New Roman", serif;
-  --type-display-weight: 400;
-  --type-display-case: none;
-  --type-display-tracking: -0.012em;
-  --type-display-leading: 1.06;
-  --type-display-scale: 1.08;
-  --type-title-scale: 1.04;
-  --type-title-tracking: -0.008em;
-  --type-accent-style: italic;
-  --type-data-family: var(--font-instrument-sans), "Arial", sans-serif;
-  --type-data-weight: 600;
-  --type-data-stretch: 75%;
-  --type-data-tracking: 0.05em;
-  --type-data-scale: 0.88;
-  --type-nav-family: var(--font-instrument-sans), "Arial", sans-serif;
-  --type-nav-weight: 500;
-  --type-nav-size: 12px;
-  --type-nav-tracking: 0.16em;
-  --type-logo-family: var(--font-instrument-sans), "Arial", sans-serif;
-  --type-logo-weight: 600;
-  --type-logo-size: 13.5px;
-  --type-logo-tracking: 0.26em;
-  --type-mark-family: var(--font-instrument-sans), "Arial", sans-serif;
-  --type-mark-weight: 700;
-  --type-mark-stretch: 75%;
-  --type-label-family: var(--font-fragment), ui-monospace, monospace;
-  --type-label-weight: 400;
-  --type-label-size: 11px;
-  --type-label-tracking: 0.12em;
-  --type-body-family: var(--font-instrument-sans), "Arial", sans-serif;
-  --type-body-features: normal;
-  --type-mono-family: var(--font-fragment), ui-monospace, monospace;
-  --type-button-weight: 500;
-  --type-button-tracking: 0.005em;
-  /* lower case has ascenders and descenders: give the reveal mask room for them */
-  --mask-top: -0.16em;
-  --mask-bottom: -0.3em;
-  --mask-travel: 150%;
-}
-
-/* C · Foundry: precision industrial. Big Shoulders Display, tall condensed
-   capitals drawn from Chicago's industrial signage; Archivo for reading, its
-   condensed widths for data and navigation; JetBrains Mono for labels */
-html[data-type="foundry"] {
   --type-display-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
   --type-display-weight: 640;
   --type-display-tracking: 0.012em;
-  --type-display-leading: 1;
-  --type-display-scale: 0.98;
+  --type-display-leading: 1; /* multiplies each element's --lh */
+  --type-display-scale: 0.98; /* multiplies each element's --fs */
+  /* station and product names: a touch lighter and more open than headlines */
   --type-title-weight: 620;
   --type-title-tracking: 0.018em;
+
   --type-data-family: var(--font-archivo), "Arial", sans-serif;
   --type-data-weight: 620;
   --type-data-stretch: 75%;
   --type-data-tracking: 0.04em;
   --type-data-scale: 0.9;
+
   --type-nav-family: var(--font-archivo), "Arial", sans-serif;
   --type-nav-weight: 560;
   --type-nav-stretch: 87.5%;
   --type-nav-size: 12.5px;
   --type-nav-tracking: 0.14em;
-  --type-logo-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --type-logo-family: var(--type-display-family);
   --type-logo-weight: 760;
   --type-logo-size: 17px;
   --type-logo-tracking: 0.2em;
-  --type-mark-family: var(--font-big-shoulders), "Arial Narrow", sans-serif;
+  --type-mark-family: var(--type-display-family);
   --type-mark-weight: 850;
+
   --type-label-family: var(--font-jetbrains), ui-monospace, monospace;
   --type-label-weight: 500;
   --type-label-size: 11px;
   --type-label-tracking: 0.12em;
+
   --type-body-family: var(--font-archivo), "Arial", sans-serif;
   --type-body-weight: 400;
-  --type-body-features: normal;
-  --type-mono-family: var(--font-jetbrains), ui-monospace, monospace;
-  --type-button-family: var(--font-archivo), "Arial", sans-serif;
+  --type-mono-family: var(--type-label-family);
+
+  --type-button-family: var(--type-body-family);
   --type-button-weight: 620;
   --type-button-stretch: 87.5%;
   --type-button-tracking: 0.07em;
-  --type-button-case: uppercase;
   --type-button-scale: 0.9;
+
+  /* the clip around a revealing line, and how far the line travels in */
+  --mask-top: -0.02em;
+  --mask-bottom: -0.1em;
+  --mask-travel: 118%;
 }
 
 /* short screens get a leaner overlay: phones held sideways, small phones upright */
@@ -260,8 +115,6 @@ html[data-type="foundry"] {
     color: var(--color-ivory);
     font-family: var(--type-body-family);
     font-weight: var(--type-body-weight);
-    font-stretch: var(--type-body-stretch);
-    font-feature-settings: var(--type-body-features);
   }
   ::selection {
     background: var(--color-champagne);
@@ -284,34 +137,26 @@ html[data-type="foundry"] {
     text-transform: uppercase;
   }
   /* headlines: set the size on the element as --fs and, if it differs from 0.9,
-     the line height as --lh; the direction's tokens do the rest */
+     the line height as --lh; the tokens do the rest */
   .display {
     font-family: var(--type-display-family);
     font-weight: var(--type-display-weight);
-    font-stretch: var(--type-display-stretch);
-    font-style: var(--type-display-style);
-    text-transform: var(--type-display-case);
+    text-transform: uppercase;
     font-size: calc(var(--fs, 1em) * var(--type-display-scale));
     line-height: calc(var(--lh, 0.9) * var(--type-display-leading));
     letter-spacing: var(--type-display-tracking);
   }
+  /* station and product names */
   .display.title {
-    font-family: var(--type-title-family);
     font-weight: var(--type-title-weight);
-    font-stretch: var(--type-title-stretch);
-    text-transform: var(--type-title-case);
     letter-spacing: var(--type-title-tracking);
-    font-size: calc(var(--fs, 1em) * var(--type-title-scale));
-  }
-  .type-accent {
-    font-style: var(--type-accent-style);
   }
   /* equipment data: the size stays on the element as --fs */
   .type-data {
     font-family: var(--type-data-family);
     font-weight: var(--type-data-weight);
     font-stretch: var(--type-data-stretch);
-    letter-spacing: var(--type-data-tracking, var(--tr, 0.02em));
+    letter-spacing: var(--type-data-tracking);
     text-transform: uppercase;
     font-size: calc(var(--fs, 1em) * var(--type-data-scale));
   }
@@ -321,12 +166,11 @@ html[data-type="foundry"] {
     font-stretch: var(--type-nav-stretch);
     font-size: var(--type-nav-size);
     letter-spacing: var(--type-nav-tracking);
-    text-transform: var(--type-nav-case);
+    text-transform: uppercase;
   }
   .type-logo {
     font-family: var(--type-logo-family);
     font-weight: var(--type-logo-weight);
-    font-stretch: var(--type-logo-stretch);
     font-size: var(--type-logo-size);
     letter-spacing: var(--type-logo-tracking);
     text-transform: uppercase;
@@ -334,14 +178,13 @@ html[data-type="foundry"] {
   .type-mark {
     font-family: var(--type-mark-family);
     font-weight: var(--type-mark-weight);
-    font-stretch: var(--type-mark-stretch);
   }
   .type-button {
     font-family: var(--type-button-family);
     font-weight: var(--type-button-weight);
     font-stretch: var(--type-button-stretch);
     letter-spacing: var(--type-button-tracking);
-    text-transform: var(--type-button-case);
+    text-transform: uppercase;
     font-size: calc(var(--btn-fs, 14px) * var(--type-button-scale));
   }
   .num {

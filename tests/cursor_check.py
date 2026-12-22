@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(BASE + "/?trace" + os.environ.get("BM_QS", ""), wait_until="domcontentloaded")
+    page.goto(BASE + "/?trace", wait_until="domcontentloaded")
     page.wait_for_function("document.getElementById('experience')?.dataset.mode === 'video'", timeout=90000)
     page.wait_for_timeout(1500)
     res["canvas_present"] = page.evaluate("() => !!document.querySelector('canvas.champagne-flow')")
@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     for name, opts in (("reduced_motion", {"reduced_motion": "reduce"}), ("touch_phone", {"is_mobile": True, "has_touch": True, "viewport": {"width": 390, "height": 844}})):
         c2 = b.new_context(**({"viewport": {"width": W, "height": H}} | opts))
         p2 = c2.new_page()
-        p2.goto(BASE + "/?" + os.environ.get("BM_QS", "").lstrip("&"), wait_until="domcontentloaded")
+        p2.goto(BASE + "/", wait_until="domcontentloaded")
         p2.wait_for_timeout(2500)
         res[f"{name}_canvas_present"] = p2.evaluate("() => !!document.querySelector('canvas.champagne-flow')")
         c2.close()

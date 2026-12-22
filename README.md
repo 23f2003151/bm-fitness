@@ -2,7 +2,7 @@
 
 A scroll-controlled walk through the BM Fitness showroom. Scrolling moves the camera through 50 seconds of Google Flow footage, forward and backward; each machine's information appears while it is in frame. After the film come the stations, the equipment collection, About, Engineering, a showroom visit section, a working inquiry form and the footer.
 
-**Status: `v1.0.0-desktop`, the approved desktop version (21 Dec 2026).** Mobile optimisation and deployment have not started.
+**Status: `v1.1.0-desktop`, the approved desktop version with the final Foundry typography (22 Dec 2026).** Mobile optimisation and deployment have not started. `v1.0.0-desktop` (21 Dec 2026) is the same site with the earlier type.
 
 ## Features
 
@@ -11,6 +11,7 @@ A scroll-controlled walk through the BM Fitness showroom. Scrolling moves the ca
 - **Equipment.** A station picker, the equipment collection, a product drawer and a page for each station.
 - **Champagne Flow cursor trail.** A fine ivory and champagne ribbon of light behind the mouse pointer.
 - **Pointer motion.** Headlines that lean toward the mouse, the film overlay's drift, floating product pictures and magnetic buttons.
+- **Foundry typography.** Big Shoulders Display headlines, Archivo for reading and controls, JetBrains Mono for technical labels, all self-hosted.
 - **Inquiry form.** Validates, and sends to a webhook when one is set.
 - **Accessible fallbacks.** Reduced motion gets a still version; phones, tablets and browsers without WebCodecs get a `<video>` version of the film; slow connections get one still per chapter.
 
@@ -56,7 +57,7 @@ Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, GSAP ScrollTrigge
 
 | Folder | What is in it |
 |---|---|
-| `app/` | Pages (home, `/equipment/[slug]`), the inquiry API route, global styles, the layout that mounts the cursor trail and the pointer motion |
+| `app/` | Pages (home, `/equipment/[slug]`), the inquiry API route, global styles and type tokens, the three font files (`app/fonts/`, loaded in `app/fonts.ts`), the layout that mounts the cursor trail and the pointer motion |
 | `components/cinematic/` | The pinned film section, its overlays, the chapter rail and the still versions |
 | `components/sections/`, `components/products/` | The sections after the film, the product drawer, spec tables, product videos |
 | `components/effects/` | `PremiumCursor` and `PointerMotionField`, which start the trail and the motion on desktops only |
@@ -138,20 +139,23 @@ On desktops the page answers the mouse in four quiet ways. All of them run from 
 
 `tests/motion_check.py` checks all of this in a headed browser.
 
-### Typography preview (temporary, branch `typography-refinement`)
+### Typography
 
-Every text role (headlines, station titles, data, nav, logo, labels, body, buttons) takes its font, weight, width, tracking, leading and size scale from tokens in `app/globals.css`. `:root` holds the approved type, so the site looks exactly as before. Three other type systems override the tokens under `html[data-type="…"]`:
+The Foundry type system, approved on 22 Dec 2026:
 
-| Link | System |
+| Typeface | Used for |
 | --- | --- |
-| `/?type=original` | Barlow Condensed, Inter, IBM Plex Mono (approved v1.0.0) |
-| `/?type=gallery` | A · Gallery: Mona Sans (expanded), Martian Mono |
-| `/?type=cinema` | B · Cinema: Instrument Serif with italic accents, Instrument Sans, Fragment Mono |
-| `/?type=foundry` | C · Foundry: Big Shoulders Display, Archivo, JetBrains Mono |
+| Big Shoulders Display | Hero headline, film chapters, section headings, station and product names, numerals, logo |
+| Archivo | Body copy, navigation, buttons, forms, equipment data (in its narrow 75 % width) |
+| JetBrains Mono | Small technical labels: chapter numbers, eyebrows, spec labels, the film controls |
 
-The choice is kept for the browser tab, and the switcher at the top of the page changes it without reloading. A system's fonts download only when it is shown. `FONTS.md` lists every file and its licence. `tests/type_compare.py` captures all four at the same film times and page positions and checks every headline for clipping and changed line breaks. `BM_QS="&type=cinema"` runs `viewports.py`, `motion_check.py` or `cursor_check.py` in one system.
+All three are SIL Open Font License 1.1 and are served from the site itself (`app/fonts/`, one folder per family with its licence). `FONTS.md` lists the files, sizes and copyright holders.
 
-When one system is approved, the other systems, their fonts, the switcher and the `?type` script are removed, and the chosen fonts are preloaded.
+- **Tokens.** Every text role reads its family, weight, width, tracking, leading and size scale from the type tokens at the top of `app/globals.css`, through the classes `.display` (headlines), `.display.title` (station and product names), `.type-data`, `.type-nav`, `.type-logo`, `.type-mark`, `.type-button` and `.label`. Each element keeps its own size as `--fs` (or `--btn-fs` for buttons), and the tokens scale it. No component names a typeface.
+- **Loading.** `next/font/local` turns each file into an `@font-face` with `font-display: swap`, size-adjusted fallback metrics and a hashed URL that can be cached for a year. The three files come to 162 KB, and a visitor downloads nothing else.
+- **No preloading.** Preloading the fonts pushed the opening poster back by about 0.5 s on a slow mobile connection. Without it, fonts start downloading as soon as the stylesheet arrives. On desktop they have arrived well before the hero headline first shows.
+
+`tests/type_check.py` captures 15 scenes (the six chapters at fixed film times, every section, the drawer and a product page) and checks that every headline, data line, nav link and logo stays inside its box and the viewport.
 
 ## Media and watermarks
 
@@ -171,9 +175,31 @@ python3 tests/viewports.py http://localhost:3000      # 11 screen sizes, clipped
 python3 tests/perf.py http://localhost:3000           # load metrics, throttled mobile
 python3 tests/cursor_check.py http://localhost:3000   # cursor trail behaviour (headed browser)
 python3 tests/motion_check.py http://localhost:3000   # pointer motion behaviour (headed browser)
+python3 tests/type_check.py http://localhost:3000     # 15 scenes, type clipping and overflow (headed browser)
 ```
 
 `tests/bench_inpage.js` measures how the film follows the wheel in a real browser: open `http://localhost:3000/?trace`, paste the file into the console, and it reports frames shown per second, how far the frame on screen trails the scroll, and wheel-to-footage delay. Set `window.__bmBenchPointer = true` first to sweep a fast mouse path at the same time. `tests/run_bench.py` runs it in headed Chrome. `tests/record_walkthrough.py` screen-records a walk through the film.
+
+### Verification for v1.1.0-desktop (22 Dec 2026)
+
+In the cloud test browser (headed Chrome, no GPU, production build), with `v1.0.0-desktop` built alongside for comparison:
+
+- **Build:** the type check and production build pass. The build emits three font files and no others.
+- **Same as the approved preview:** at 1366 × 768, 1440 × 900, 1920 × 1080 and 1920 × 1200, all 15 scenes of `tests/type_check.py` match the approved Foundry preview pixel for pixel. The only exception is anti-aliasing on a few pixels of one 1 px rule, at most 0.003 % of a screen.
+- **Type:** no headline, data line, nav link or logo runs outside its box or the screen in any scene at those four sizes. "Precision Chest Press" sets on two lines, and its longer line is 447 px wide in a 500 px column at 1920 wide (in v1.0.0 it ran 15 px past the column).
+- **Screen sizes:** no horizontal overflow and no headline off screen at any of 11 sizes from 375 × 667 to 1920 × 1200.
+- **Fonts:** every font loads, with no failed requests or console errors.
+  - Home, a product page and the reduced-motion version each download the same three files (162 KB; v1.0.0 downloaded four files, 105 KB).
+  - Layout shift on load is 0.002–0.007, against 0.004–0.007 for v1.0.0.
+- **Readability:** text contrast against the brightest footage behind each of 106 text elements was measured in the six chapters, against v1.0.0. The median change is 0, and the faintest text is the same dimmed 10–11 px labels in both versions, because colours and scrims are unchanged. Single elements move up or down a little as their box covers a different patch of footage.
+- **End-to-end tests:** 14 of 16 pass, and the other 2 are desktop-only tests skipped on the phone profile.
+- **Animation:**
+  - **Pointer motion:** the hero headline leans 7 px and chapter headings 6 px toward the mouse and return to rest, and nothing moves while the mouse is still. All 13 button footprint points stay clickable, reveals complete, and the engine takes 0.5 ms a frame at the 95th percentile.
+  - **Cursor trail:** it is present, in the top layer, above the drawer, paused over form fields and absent with reduced motion and on touch.
+- **Speed (alternating runs against v1.0.0):**
+  - **Scroll benchmark:** the same frames shown per second and the same lag.
+  - **Largest paint:** 0.27 s against 0.25 s on desktop, and 1.14 s against 1.12 s on Slow 4G with 4× CPU throttling.
+  - **Film:** scrubbable after 1.5 s against 1.4 s.
 
 ### Verification for v1.0.0-desktop (21 Dec 2026)
 

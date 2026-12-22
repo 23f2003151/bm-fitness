@@ -9,7 +9,7 @@ animating when it is still, that a magnetic button's original area stays
 clickable, that the scroll reveals and the drawer still work, and that nothing
 moves with reduced motion or on a touch phone.
 """
-import json, os
+import json
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
     errors = []
     page.on("console", lambda m: errors.append(m.text) if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(BASE + "/?trace" + os.environ.get("BM_QS", ""), wait_until="domcontentloaded")
+    page.goto(BASE + "/?trace", wait_until="domcontentloaded")
     page.wait_for_function("document.getElementById('experience')?.dataset.mode === 'video' && !!window.__bmMotion", timeout=90000)
     page.wait_for_timeout(2600)
     res["registered"] = page.evaluate(STATS)
@@ -140,7 +140,7 @@ with sync_playwright() as pw:
     for name, opts in (("reduced_motion", {"reduced_motion": "reduce"}), ("touch_phone", {"is_mobile": True, "has_touch": True, "viewport": {"width": 390, "height": 844}})):
         c2 = b.new_context(**({"viewport": {"width": W, "height": H}} | opts))
         p2 = c2.new_page()
-        p2.goto(BASE + "/?trace" + os.environ.get("BM_QS", ""), wait_until="domcontentloaded")
+        p2.goto(BASE + "/?trace", wait_until="domcontentloaded")
         p2.wait_for_timeout(3000)
         p2.mouse.move(200, 300)
         p2.mouse.move(700, 500, steps=10)

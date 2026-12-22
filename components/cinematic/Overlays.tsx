@@ -84,7 +84,7 @@ export function HeroOverlay() {
                 </span>
               </span>
               <span className="mask">
-                <span className="mask-line type-accent text-champagne" style={i(1)}>
+                <span className="mask-line text-champagne" style={i(1)}>
                   Engineered.
                 </span>
               </span>
@@ -164,7 +164,7 @@ export function ChapterPanels() {
                   {p.highlights.map((h, n) => (
                     <div key={h.label} className={`pt-3 ${n ? "border-l border-ivory/20 pl-4" : "pr-4"}`}>
                       <dt className="label text-[10px] text-ivory/50">{h.label}</dt>
-                      <dd className="mt-1.5 type-data [--fs:16px] [--tr:0.03em] leading-tight text-ivory">{h.value}</dd>
+                      <dd className="mt-1.5 type-data [--fs:16px] leading-tight text-ivory">{h.value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -191,11 +191,11 @@ export function ChapterPanels() {
   );
 }
 
-function Line({ on, passed, n, accent, children }: { on: boolean; passed: boolean; n: number; accent?: boolean; children: ReactNode }) {
+function Line({ on, passed, n, children }: { on: boolean; passed: boolean; n: number; children: ReactNode }) {
   return (
     <span className="mask">
       <span
-        className={`mask-line transition-transform ease-[var(--ease-out-expo)] ${accent ? "type-accent" : ""} ${on ? "translate-y-0 duration-[1100ms]" : passed ? "-translate-y-(--mask-travel) duration-[600ms]" : "translate-y-(--mask-travel) duration-[600ms]"}`}
+        className={`mask-line transition-transform ease-[var(--ease-out-expo)] ${on ? "translate-y-0 duration-[1100ms]" : passed ? "-translate-y-(--mask-travel) duration-[600ms]" : "translate-y-(--mask-travel) duration-[600ms]"}`}
         style={{ transitionDelay: on ? `${0.06 + n * 0.09}s` : `${n * 0.04}s` }}
       >
         {children}
@@ -226,7 +226,7 @@ export function FinaleOverlay() {
           <Line on={on} passed={false} n={0}>
             Precision you
           </Line>
-          <Line on={on} passed={false} n={1} accent>
+          <Line on={on} passed={false} n={1}>
             can walk through.
           </Line>
         </h2>

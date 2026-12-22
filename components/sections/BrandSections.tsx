@@ -84,7 +84,7 @@ export function TechnologySection() {
                 </p>
               </Reveal>
               <Reveal className="md:col-span-5" delay={i * 0.05 + 0.08}>
-                <h3 data-magnetic="text" data-strength="5" className="type-data [--fs:30px] [--tr:0.01em] leading-none">{x.t}</h3>
+                <h3 data-magnetic="text" data-strength="5" className="type-data [--fs:30px] leading-none">{x.t}</h3>
                 <p className="mt-3 max-w-[50ch] text-[15px] leading-relaxed text-stone">{x.b}</p>
               </Reveal>
             </li>
