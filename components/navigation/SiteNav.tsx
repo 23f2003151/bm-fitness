@@ -26,10 +26,10 @@ const SECTION_TO_NAV: Record<string, string | undefined> = {
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
-      <span className="grid h-[22px] w-[26px] place-items-center rounded-[2px] bg-champagne font-display text-[13px] font-bold leading-none text-night">
+      <span className="grid h-[22px] w-[26px] place-items-center rounded-[2px] bg-champagne type-mark text-[13px] leading-none text-night">
         BM
       </span>
-      <span className="font-display text-[15px] font-semibold uppercase tracking-[0.22em] text-ivory">Fitness</span>
+      <span className="type-logo text-ivory">Fitness</span>
     </span>
   );
 }
@@ -104,7 +104,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
                 href={home ? `#${n.id}` : `/#${n.id}`}
                 onClick={go(n.id)}
                 aria-current={active === n.id ? "true" : undefined}
-                className="group relative inline-flex items-center gap-2 py-2 font-display text-[14px] font-medium uppercase tracking-[0.14em] text-ivory/75 transition-colors duration-300 hover:text-ivory aria-[current]:text-ivory"
+                className="group relative inline-flex items-center gap-2 py-2 type-nav text-ivory/75 transition-colors duration-300 hover:text-ivory aria-[current]:text-ivory"
               >
                 <span
                   className={`size-1.5 rotate-45 bg-champagne transition-[opacity,transform] duration-500 ${
@@ -154,7 +154,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
           {[...NAV, { id: "contact", label: "Contact" }].map((n, i) => (
             <li key={n.id} className="border-b border-rule">
               <a href={home ? `#${n.id}` : `/#${n.id}`} onClick={go(n.id)} className="flex items-baseline justify-between py-4">
-                <span className="display text-[52px]">{n.label}</span>
+                <span className="display [--fs:52px]">{n.label}</span>
                 <span className="label text-ash">0{i + 1}</span>
               </a>
             </li>

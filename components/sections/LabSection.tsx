@@ -23,7 +23,7 @@ export function LabSection() {
               <span className="h-px w-6 bg-champagne/60" aria-hidden /> The stations
             </p>
           </Reveal>
-          <h2 id="lab-title" data-magnetic="text" data-strength="10" className="display mt-6 text-[clamp(46px,5vw,88px)]">
+          <h2 id="lab-title" data-magnetic="text" data-strength="10" className="display mt-6 [--fs:clamp(46px,5vw,88px)]">
             <Reveal as="span" lines={["Hardware you", "can feel before", "you lift it."]} mutedFrom={2} />
           </h2>
           <Reveal delay={0.15}>
@@ -62,7 +62,7 @@ export function LabSection() {
               <p className="label text-ash">
                 {p.index} — {p.category}
               </p>
-              <h3 data-magnetic="text" data-strength="7" className="display mt-3 text-[44px]">{p.name}</h3>
+              <h3 data-magnetic="text" data-strength="7" className="display title mt-3 [--fs:44px]">{p.name}</h3>
               <p className="mt-3 max-w-[48ch] text-[15px] leading-relaxed text-stone">{p.description}</p>
               <div className="mt-8">
                 <SpecTable rows={p.highlights} />

@@ -55,7 +55,7 @@ export function Footer() {
           <p>The showroom film and product imagery are AI-generated with Google Flow.</p>
         </div>
       </div>
-      <p aria-hidden data-magnetic="text" data-strength="6" className="display select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center text-[22vw] leading-[0.8] text-coal">
+      <p aria-hidden data-magnetic="text" data-strength="6" className="display select-none overflow-hidden whitespace-nowrap px-3 pb-2 text-center [--fs:22vw] [--lh:0.8] text-coal">
         BM Fitness
       </p>
     </footer>

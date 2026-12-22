@@ -41,7 +41,7 @@ export function CollectionSection() {
                 <span className="h-px w-6 bg-champagne/60" aria-hidden /> Equipment · 04 stations
               </p>
             </Reveal>
-            <h2 id="equipment-title" data-magnetic="text" data-strength="10" className="display mt-6 text-[clamp(48px,6vw,112px)] leading-[0.88]">
+            <h2 id="equipment-title" data-magnetic="text" data-strength="10" className="display mt-6 [--fs:clamp(48px,6vw,112px)] [--lh:0.88]">
               <Reveal as="span" lines={["Four stations.", "Room around each."]} mutedFrom={1} />
             </h2>
           </div>
@@ -76,15 +76,15 @@ export function CollectionSection() {
                 </button>
                 <div className={`md:col-span-4 ${flip ? "md:order-1" : ""}`}>
                   <Reveal>
-                    <p className="num font-display text-[96px] font-medium leading-none text-champagne/25 md:text-[132px]">{p.index}</p>
+                    <p className="num display [--fs:96px] [--lh:1] text-champagne/25 md:[--fs:132px]">{p.index}</p>
                     <p className="label mt-2 text-ash">{p.category}</p>
-                    <h3 data-magnetic="text" data-strength="8" className="display mt-3 text-[48px] md:text-[60px]">{p.name}</h3>
+                    <h3 data-magnetic="text" data-strength="8" className="display title mt-3 [--fs:48px] md:[--fs:60px]">{p.name}</h3>
                     <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-stone">{p.short}</p>
                     <ul className="mt-6 divide-y divide-rule border-y border-rule">
                       {p.highlights.map((h) => (
                         <li key={h.label} className="flex items-baseline justify-between gap-6 py-3">
                           <span className="label text-ash">{h.label}</span>
-                          <span className="text-right font-display text-[17px] font-medium uppercase tracking-[0.02em]">{h.value}</span>
+                          <span className="text-right type-data [--fs:17px]">{h.value}</span>
                         </li>
                       ))}
                     </ul>

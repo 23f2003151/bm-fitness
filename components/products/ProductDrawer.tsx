@@ -121,7 +121,7 @@ export function ProductDrawerProvider({ children }: { children: ReactNode }) {
               className={`space-y-8 px-6 pb-10 pt-8 transition-[opacity,transform] duration-700 ease-[var(--ease-out-expo)] md:px-8 ${shown ? "translate-y-0 opacity-100 delay-200" : "translate-y-4 opacity-0"}`}
             >
               <div>
-                <h2 id="drawer-title" data-magnetic="text" data-strength="8" className="display text-[56px] leading-[0.9]">
+                <h2 id="drawer-title" data-magnetic="text" data-strength="8" className="display title [--fs:56px] [--lh:0.9]">
                   {product.name}
                 </h2>
                 <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-stone">{product.description}</p>

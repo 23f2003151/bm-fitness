@@ -15,8 +15,8 @@ const styles: Record<Variant, string> = {
 };
 
 export function buttonClass(variant: Variant = "outline", size: Size = "md", extra = "") {
-  const pad = size === "sm" ? "h-9 px-4 text-[13px]" : "h-12 px-6 text-[14px]";
-  return `group relative inline-flex select-none items-center justify-center gap-2 rounded-full font-medium tracking-[-0.005em] transition-[background-color,color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] disabled:cursor-not-allowed disabled:opacity-50 ${pad} ${styles[variant]} ${extra}`;
+  const pad = size === "sm" ? "h-9 px-4 [--btn-fs:13px]" : "h-12 px-6 [--btn-fs:14px]";
+  return `group relative inline-flex select-none items-center justify-center gap-2 rounded-full type-button transition-[background-color,color,box-shadow,transform] duration-300 ease-[var(--ease-out-expo)] disabled:cursor-not-allowed disabled:opacity-50 ${pad} ${styles[variant]} ${extra}`;
 }
 
 /** Arrow that slides out and back in on hover. */

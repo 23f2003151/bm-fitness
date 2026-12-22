@@ -2,7 +2,7 @@
 
   python3 tests/viewports.py [base_url] [out_dir]
 """
-import json, sys, time
+import json, os, sys, time
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:3100"
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         p = ctx.new_page()
         errs = []
         p.on("pageerror", lambda e: errs.append(str(e)))
-        p.goto(BASE + "/?trace", wait_until="domcontentloaded")
+        p.goto(BASE + "/?trace" + os.environ.get("BM_QS", ""), wait_until="domcontentloaded")
         p.wait_for_selector("#experience[data-mode=video], #experience[data-mode=stills]", timeout=90000)
         time.sleep(2.0)
         g = p.evaluate(GEOM)

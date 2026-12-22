@@ -138,6 +138,21 @@ On desktops the page answers the mouse in four quiet ways. All of them run from 
 
 `tests/motion_check.py` checks all of this in a headed browser.
 
+### Typography preview (temporary, branch `typography-refinement`)
+
+Every text role (headlines, station titles, data, nav, logo, labels, body, buttons) takes its font, weight, width, tracking, leading and size scale from tokens in `app/globals.css`. `:root` holds the approved type, so the site looks exactly as before. Three other type systems override the tokens under `html[data-type="…"]`:
+
+| Link | System |
+| --- | --- |
+| `/?type=original` | Barlow Condensed, Inter, IBM Plex Mono (approved v1.0.0) |
+| `/?type=gallery` | A · Gallery: Mona Sans (expanded), Martian Mono |
+| `/?type=cinema` | B · Cinema: Instrument Serif with italic accents, Instrument Sans, Fragment Mono |
+| `/?type=foundry` | C · Foundry: Big Shoulders Display, Archivo, JetBrains Mono |
+
+The choice is kept for the browser tab, and the switcher at the top of the page changes it without reloading. A system's fonts download only when it is shown. `FONTS.md` lists every file and its licence. `tests/type_compare.py` captures all four at the same film times and page positions and checks every headline for clipping and changed line breaks. `BM_QS="&type=cinema"` runs `viewports.py`, `motion_check.py` or `cursor_check.py` in one system.
+
+When one system is approved, the other systems, their fonts, the switcher and the `?type` script are removed, and the chosen fonts are preloaded.
+
 ## Media and watermarks
 
 `MEDIA.md` lists every source and output, the boundary checks, the pillar ghosting fix, the encode settings and the watermark audit. Rebuild with `npm run media` (needs FFmpeg and Python 3 with OpenCV).
