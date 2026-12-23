@@ -13,7 +13,9 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
+    "db:check": "tsx scripts/db-check.ts",
     "enquiries:notify": "tsx scripts/notify-enquiries.ts",
+    "enquiries:smoke": "tsx scripts/enquiry-smoke.ts",
     "test:e2e": "playwright test",
     "test:api": "playwright test --project=api",
     "media": "python3 scripts/build_media.py"

@@ -199,7 +199,8 @@ A failed or slow email can never lose an enquiry or delay the visitor's answer. 
 | Variable | Needed for | Notes |
 |---|---|---|
 | `ENQUIRY_MODE` | | `off` (default), `demo` or `live` |
-| `DATABASE_URL` | demo, live, migrations | `postgresql://…`. Hosted databases usually need `?sslmode=require` |
+| `DATABASE_URL` | demo, live | `postgresql://…`, the connection the site uses. On Neon, the pooled string (`-pooler`). Hosted databases need `?sslmode=require` |
+| `DIRECT_URL` | migrations, with a pooler | The direct connection for the Prisma CLI. On Neon, the same string without `-pooler`. `DATABASE_URL_UNPOOLED` (Vercel's name) works too. Without either, the CLI uses `DATABASE_URL` |
 | `DATABASE_POOL_MAX` | | Connections per process (default 5) |
 | `ENQUIRY_HASH_SECRET` | live | 32+ random characters, the key for the rate-limit HMAC. In demo mode without it, a random per-process key is used |
 | `NEXT_PUBLIC_PRIVACY_URL` | live | Link to the privacy notice |
@@ -233,10 +234,51 @@ You need Node.js 20.19 or newer (Prisma 7's minimum) and PostgreSQL 14 or newer.
 
 The app sets every database session to UTC (`lib/enquiries/pg.ts`). Prisma's driver adapter sends times without an offset, so on a database whose time zone is not UTC (a local install in India defaults to Asia/Kolkata), `updated_at` would otherwise be stored five and a half hours off. This was found and fixed during testing.
 
+## Neon
+
+The demo database is a free Neon project in AWS Singapore (`ap-southeast-1`), set up on 23 Dec 2026.
+
+**Two connection strings.** Neon gives two for the same database:
+
+| | Host | Used by | Why |
+|---|---|---|---|
+| Pooled | `ep-…-pooler.<region>.aws.neon.tech` | the site (`DATABASE_URL`) | Neon's PgBouncer shares a few database connections among many requests. That suits a serverless site, where each instance opens its own pool |
+| Direct | `ep-….<region>.aws.neon.tech` | the Prisma CLI (`DIRECT_URL`) | PgBouncer runs in transaction mode, so it cannot hold the advisory lock that Prisma Migrate keeps for the length of a migration. A migration through the pooler can leave the lock held, and the next one then times out (error P1002) |
+
+`prisma.config.ts` gives the CLI `DIRECT_URL`, and the site keeps `DATABASE_URL`. If the CLI is about to run a migration through a `-pooler` host, it prints a warning.
+
+**Checked against PgBouncer 1.22.** That is the version line Neon's pooler is built on. A local PgBouncer in transaction mode was used, in front of PostgreSQL 16 whose default time zone is Asia/Kolkata:
+- The app's UTC session setting (`options=-c TimeZone=UTC`) is accepted.
+- PgBouncer restores it for every transaction, even with 200 requests interleaved with clients that don't set it.
+- All 28 validation and workflow tests passed through it.
+- So did `npm run enquiries:smoke -- --http`, with the site itself on the pooled connection.
+
+**TLS.**
+- Neon's strings end in `sslmode=require&channel_binding=require`.
+- pg 8 already treats `require` as `verify-full` (it checks Neon's certificate), and warns that pg 9 will weaken it. `lib/enquiries/pg.ts` therefore asks for `verify-full` outright: the same checks today, kept after that upgrade, and no warning.
+- The Prisma CLI handles TLS itself, and reads the string as written.
+
+**Sleeping database.** Neon's free plan puts the database to sleep after a few idle minutes and wakes it on the next connection, usually in under a second. The site allows 5 s to connect, and the scripts allow 15 s.
+
+**Steps, in order, from the project folder on your computer:**
+
+1. In `.env`, set `DATABASE_URL` (pooled), `DIRECT_URL` (direct) and `ENQUIRY_MODE=demo`. Leave the email variables empty.
+2. `npm run db:check`. It checks both connections, the session time zone and the migration state. It prints no password, user or host.
+3. `npm run db:migrate`. This runs `prisma migrate deploy` over `DIRECT_URL`: it applies the one migration and records it in `_prisma_migrations`. It never resets or deletes data.
+4. `npm run db:check` again. It should end with "the database is ready".
+5. `npm run db:seed` (optional). It adds the five made-up demo enquiries.
+6. `npm run enquiries:smoke`. It runs the whole workflow with made-up data, then deletes what it created:
+   - save and read back
+   - duplicates, a reused key, and three copies at once
+   - an invalid enquiry and empty optional fields
+   - spam and the rate limit
+7. `npm run dev`, then in a second terminal `npm run enquiries:smoke -- --http`. This runs the same checks through `POST /api/inquiry` on the running site. Then try the form at http://localhost:3000/#contact with made-up details.
+
 ## Migrations
 
 - **Change the schema:** edit `prisma/schema.prisma`, then run `npm run db:migrate:dev -- --name what-changed`. This creates a new folder in `prisma/migrations/` and applies it to your development database. Commit the folder.
-- **Apply migrations elsewhere (CI, production):** run `npm run db:migrate`. It applies pending migrations and never resets data.
+- **Apply migrations elsewhere (CI, production):** run `npm run db:migrate` with `DIRECT_URL` set. It applies pending migrations and never resets data.
+- **A migration that stopped half way:** `npm run db:check` reports it. Fix the cause, then run `npx prisma migrate resolve --rolled-back <name>` (or `--applied`, if its changes are in place), and run `npm run db:migrate` again.
 - **About the first migration:**
   - It was written by hand. The cloud workspace where it was built could not download Prisma's schema engine.
   - It follows Prisma's own SQL for this schema: names, types, defaults, indexes and constraint names.
@@ -246,6 +288,8 @@ The app sets every database session to UTC (`lib/enquiries/pg.ts`). Prisma's dri
 ## Running the tests
 
 ```bash
+npm run db:check                               # settings, connections, migration state (prints no secrets)
+npm run enquiries:smoke [-- --http]            # the whole workflow once on the configured database, then cleans up
 npm run lint                                   # TypeScript
 npm run build                                  # prisma generate + production build
 
