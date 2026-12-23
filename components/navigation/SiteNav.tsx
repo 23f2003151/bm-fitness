@@ -69,7 +69,14 @@ export function SiteNav({ home = true }: { home?: boolean }) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // the menu only exists below 1024 px: close it (and its scroll lock) if the window grows past that
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => wide.matches && setOpen(false);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
   const wasOpen = useRef(false);
@@ -83,6 +90,8 @@ export function SiteNav({ home = true }: { home?: boolean }) {
   const go = (id: string) => (e: React.MouseEvent) => {
     if (!home) return;
     e.preventDefault();
+    // the open menu holds a scroll lock, and a locked page ignores the jump
+    if (open) lock(false);
     setOpen(false);
     scrollTo(`#${id}`, { offset: id === "experience" ? 0 : -64 });
   };
@@ -97,7 +106,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
         <Link href="/" aria-label="BM Fitness home" onClick={go("experience")}>
           <Logo />
         </Link>
-        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 md:flex">
+        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-9 lg:flex">
           {NAV.map((n) => (
             <li key={n.id}>
               <a
@@ -118,7 +127,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <span className="hidden md:block">
+          <span className="hidden lg:block">
             <ButtonLink href={home ? "#contact" : "/#contact"} onClick={go("contact")} variant="champagne" size="sm">
               Book a visit
             </ButtonLink>
@@ -126,7 +135,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
           <button
             ref={menuBtn}
             onClick={() => setOpen(true)}
-            className="grid size-10 place-items-center rounded-full md:hidden"
+            className="grid size-10 place-items-center rounded-full lg:hidden"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -142,7 +151,7 @@ export function SiteNav({ home = true }: { home?: boolean }) {
         aria-modal="true"
         aria-label="Menu"
         hidden={!open}
-        className="fixed inset-0 z-50 flex flex-col bg-night md:hidden"
+        className="fixed inset-0 z-50 flex flex-col bg-night lg:hidden"
       >
         <div className="flex h-14 items-center justify-between px-4">
           <Logo />

@@ -45,7 +45,7 @@ export function ReducedExperience() {
             role="switch"
             aria-checked="false"
             onClick={() => switchFilm(true)}
-            className="label flex items-center gap-2 text-champagne hover:text-champagne-hi"
+            className="label flex items-center gap-2 text-champagne hover:text-champagne-hi pointer-coarse:-my-[7px] pointer-coarse:py-[7px]"
           >
             <span className="relative inline-block h-3 w-5 rounded-full bg-ivory/25" aria-hidden>
               <span className="absolute left-0.5 top-0.5 size-2 rounded-full bg-ivory/80" />

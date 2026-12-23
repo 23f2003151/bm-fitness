@@ -68,7 +68,8 @@ test("skip takes the visitor past the film", async ({ page }) => {
   await expect(page.locator("#lab")).toBeInViewport({ timeout: 10_000 });
 });
 
-test("inquiry form validates and is honest about demo mode", async ({ page }) => {
+test("inquiry form validates and answers honestly in any mode", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-real-ip": `192.0.2.${Math.floor(Math.random() * 250)}-${Date.now()}` });
   await ready(page);
   await page.locator("#contact").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Send inquiry" }).click();
@@ -77,7 +78,8 @@ test("inquiry form validates and is honest about demo mode", async ({ page }) =>
   await page.fill("input[name=email]", "test@example.com");
   await page.fill("textarea[name=message]", "I would like to book a showroom visit.");
   await page.getByRole("button", { name: "Send inquiry" }).click();
-  await expect(page.getByText(/Demo mode: nothing was sent|Message received/)).toBeVisible();
+  // off: nothing was sent or saved; demo: saved to the demo; live: enquiry received; a repeat: already received
+  await expect(page.getByText(/nothing was sent or saved|Saved to the demo\.|Enquiry received\.|Already received\./).first()).toBeVisible();
 });
 
 test("reduced motion gets the still version with no footage download", async ({ browser }) => {
