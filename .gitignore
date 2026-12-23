@@ -14,3 +14,7 @@ playwright-report
 /tests/screens
 .media-work
 _to_delete
+# git bundles and download folders used to move work between machines; never part of the repo
+*.bundle
+/.sync-tmp/
+/Claude outputs/

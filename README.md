@@ -2,7 +2,7 @@
 
 A scroll-controlled walk through the BM Fitness showroom. Scrolling moves the camera through 50 seconds of Google Flow footage, forward and backward; each machine's information appears while it is in frame. After the film come the stations, the equipment collection, About, Engineering, a showroom visit section, an enquiry form backed by PostgreSQL, and the footer.
 
-**Status:** `v1.1.0-desktop` (22 Dec 2026) is the approved desktop version with the final Foundry typography. Branch `backend-integration` (23 Dec 2026, in review) adds the enquiry backend and a phone and tablet check. Deployment has not started. `v1.0.0-desktop` (21 Dec 2026) is the same site with the earlier type.
+**Status:** `v1.2.0-fullstack` (23 Dec 2026) is the current version: the approved desktop site, a phone and tablet check, and the enquiry backend on PostgreSQL. The demo database is a free Neon project (see `BACKEND.md`). Deployment has not started. `v1.1.0-desktop` (22 Dec 2026) is the same site without the backend, and `v1.0.0-desktop` (21 Dec 2026) has the earlier type.
 
 ## Features
 
@@ -182,6 +182,30 @@ npm run test:api                                      # backend: validation, Pos
 
 `tests/bench_inpage.js` measures how the film follows the wheel in a real browser: open `http://localhost:3000/?trace`, paste the file into the console, and it reports frames shown per second, how far the frame on screen trails the scroll, and wheel-to-footage delay. Set `window.__bmBenchPointer = true` first to sweep a fast mouse path at the same time. `tests/run_bench.py` runs it in headed Chrome. `tests/record_walkthrough.py` screen-records a walk through the film.
 
+### Verification for v1.2.0-fullstack (23 Dec 2026)
+
+In the cloud workspace (production builds, Chrome), unless it says otherwise:
+
+- **Migration against the schema:** checked with Prisma's own schema engine, the version the Prisma 7.10.1 CLI uses, on empty PostgreSQL 16 databases used only for the check.
+  - `migrate deploy` applied the one migration, and the migrated database matches `schema.prisma`.
+  - Replaying the migrations folder on a shadow database also matches the schema (exit code 0).
+  - `migrate dev` would neither reset the database nor write a new migration.
+  - The SQL Prisma writes for the schema is identical, line for line, to the hand-written file up to its CHECK block.
+  - As a control, one column length was changed in a copy of the schema, and every check caught it. Details are in `BACKEND.md` (Migrations).
+- **Neon, on the owner's Windows laptop:** the migration applied over the direct connection, the smoke tests passed, and an enquiry sent through the form on localhost was saved in Neon under the reference the page showed.
+- **Builds:** the type check passes and `npm audit` finds no vulnerabilities. The production build passes in the default mode (`off`) and in `demo`. Neither build's browser code contains a database driver, connection string or host.
+- **Off mode:** the page says nothing is collected, and a valid enquiry gets 503 `enquiries_disabled`. Browser tests: 40 pass. 4 are skipped by design: the real-submission test needs a demo build, and two desktop-only film tests don't run on the phone profile.
+- **Demo mode:** the site used a pooled connection through PgBouncer 1.22 in transaction mode, as Neon's pooler does, to a database whose time zone is not UTC.
+  - `npm run enquiries:smoke -- --http`: all 21 checks pass, both directly and through `POST /api/inquiry`, and the run deletes what it created.
+  - The full Playwright suite (API, desktop and phone): 77 pass, and the same 2 desktop-only tests are skipped on the phone profile.
+- **Phones and tablets (Chromium emulation):** iPhone SE, iPhone 15, Pixel 7, Galaxy S9+, iPad Mini and iPad Pro 11, upright and sideways, with real touch swipes. No page scrolls sideways on any of them. Four real problems were fixed:
+  - Menu links did nothing while the menu was open.
+  - The full navigation overlapped itself on tablets from 768 to 1023 px wide. It now starts at 1024 px.
+  - A few touch targets were under 24 px.
+  - Form text under 16 px would make iPhones zoom in on focus.
+- **Design:** at 1920 × 1200, the 15 scenes of `tests/type_check.py` match v1.1.0-desktop. The only differences are the new note above the form and a slightly shorter scrollbar thumb, because the page is a little taller. The motion, cursor trail and screen-size checks are unchanged. JavaScript went from 225 KB to 227 KB.
+- **Repository:** no commit contains a `.env` file, connection string, password, Neon host, bundle file or personal data. The only email addresses are `example.com` placeholders. `.gitignore` also covers `*.bundle` and the folders used to move work between machines.
+
 ### Verification for v1.1.0-desktop (22 Dec 2026)
 
 In the cloud test browser (headed Chrome, no GPU, production build), with `v1.0.0-desktop` built alongside for comparison:
@@ -256,7 +280,7 @@ This version has not been deployed. When it is, on Vercel:
 
 ## Known limitations
 
-- **Desktop first.** This version is approved for desktop. Phones and tablets get the earlier portrait and landscape `<video>` film and layouts, with no further optimisation yet. The cursor trail and the pointer motion only run with a mouse or trackpad, by design.
+- **Desktop first.** The film and layouts were designed for desktop. Phones and tablets get the portrait and landscape `<video>` film. v1.2.0 checked them in Chromium emulation and fixed real problems, but they have not been optimised further or tried on real devices. The cursor trail and the pointer motion only run with a mouse or trackpad, by design.
 - **Browsers.** Tested in Chromium: Chrome, Edge and the Claude desktop browser. Firefox and Safari have not been tested. Without WebCodecs the desktop film falls back to `<video>`, which seeks more slowly, and without the Popover API the cursor trail cannot show above the product drawer.
 - **Visible watermarks.** Google Flow's sparkle and "Veo" marks show in the footage, posters, stills and product pictures. There is no watermark-free version of these files; Flow's watermark switch only affects new generations and, for accounts in India, needs Google AI Ultra (see `MEDIA.md`).
 - **Resolution.** The source footage is 1280×720 at about 3 Mbps. On a 1920×1200 screen it is enlarged 1.67 times; better resampling and a cleaner encode help, but they cannot add detail the clips do not have. Sharper footage needs higher-resolution source clips.

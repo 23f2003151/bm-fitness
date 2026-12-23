@@ -2,7 +2,7 @@
 
 The showroom's enquiry form saves product enquiries and showroom visit requests to PostgreSQL. It is part of the Next.js app, so there is no separate service: one route handler, a small workflow module and a Prisma schema.
 
-Branch `backend-integration` (from `v1.1.0-desktop`). Written 23 Dec 2026.
+Released in `v1.2.0-fullstack` on 23 Dec 2026, merged into `main` from the branch `backend-integration`, which was built on `v1.1.0-desktop`.
 
 ## At a glance
 
@@ -260,6 +260,11 @@ The demo database is a free Neon project in AWS Singapore (`ap-southeast-1`), se
 
 **Sleeping database.** Neon's free plan puts the database to sleep after a few idle minutes and wakes it on the next connection, usually in under a second. The site allows 5 s to connect, and the scripts allow 15 s.
 
+**Checked on the owner's laptop (23 Dec 2026).** These steps were run on Windows against the Neon project, with the mode left at `demo` and email off:
+- The migration applied over the direct connection.
+- The smoke tests passed.
+- An enquiry sent through the form on localhost was saved in Neon under the reference the page showed.
+
 **Steps, in order, from the project folder on your computer:**
 
 1. In `.env`, set `DATABASE_URL` (pooled), `DIRECT_URL` (direct) and `ENQUIRY_MODE=demo`. Leave the email variables empty.
@@ -280,10 +285,28 @@ The demo database is a free Neon project in AWS Singapore (`ap-southeast-1`), se
 - **Apply migrations elsewhere (CI, production):** run `npm run db:migrate` with `DIRECT_URL` set. It applies pending migrations and never resets data.
 - **A migration that stopped half way:** `npm run db:check` reports it. Fix the cause, then run `npx prisma migrate resolve --rolled-back <name>` (or `--applied`, if its changes are in place), and run `npm run db:migrate` again.
 - **About the first migration:**
-  - It was written by hand. The cloud workspace where it was built could not download Prisma's schema engine.
-  - It follows Prisma's own SQL for this schema: names, types, defaults, indexes and constraint names.
-  - It was applied to PostgreSQL 16 and checked with every test.
-  - To confirm Prisma agrees, run `npm run db:migrate:dev` once on a fresh database. If it says the schema is in sync and creates no new migration, nothing needs doing.
+  - It was written by hand, because the cloud workspace where it was built could not download Prisma's schema engine.
+  - On 23 Dec 2026 it was checked with Prisma's own schema engine. The check used the WebAssembly build of engine `d1b3f377`, the version the Prisma 7.10.1 CLI uses, through the `pg` driver adapter. It ran on empty PostgreSQL 16 databases used only for the check.
+
+    | Check | Same as | Result |
+    |---|---|---|
+    | Apply the migrations | `prisma migrate deploy` | `20261223000000_create_enquiries` applied, with its checksum recorded |
+    | Migration history | `prisma migrate status` | No drift, and nothing failed or edited |
+    | What `migrate dev` would do next | `prisma migrate dev` | No reset and no new migration |
+    | The migrated database against the schema | `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code` | No difference |
+    | The migrations folder, replayed on a shadow database, against the schema | `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code` | No difference (exit code 0) |
+    | Prisma's own SQL for the schema against the file | `prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script` | Identical, line for line, up to the file's CHECK block. When it starts from nothing, Prisma also writes `CREATE SCHEMA IF NOT EXISTS "public"` |
+
+  - **Control:** in a copy of the schema, one column length was changed, and every check reported the change (`ALTER COLUMN "name" SET DATA TYPE VARCHAR(120)`).
+  - **CHECK constraints:** the file ends with 8 on `enquiries` and 1 on `rate_limit_buckets`. They are outside Prisma's model, so the comparisons ignore them, as intended.
+  - **Harness fixes:** the test harness gave the driver adapter two small fixes it lacks for this use. It reads Postgres's internal `"char"` catalogue columns as characters, and it closes the shadow database's connections before dropping it. Neither changes the SQL or the comparison.
+  - **Repeating the check with the CLI on your computer:**
+    1. Create an empty database used only for this.
+    2. Point `DATABASE_URL` and `DIRECT_URL` at it.
+    3. Run `npm run db:migrate`.
+    4. Run `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`.
+
+    Exit code 0 means the database the migration builds matches the schema.
 
 ## Running the tests
 
@@ -356,4 +379,4 @@ For this project the expected cost is nothing. A portfolio site gets far fewer e
 - **Email retries need a scheduler.** Without one, an email that failed in the request stays `FAILED` until `npm run enquiries:notify` is run. The enquiry itself is safe either way.
 - **The mode is fixed at build time for the page.** Changing `ENQUIRY_MODE` needs a rebuild for the note above the form to change. The API changes at once.
 - **Tested in Chromium only.** The emulated phones and tablets ran in Chromium, not Safari's WebKit, and no real devices or Firefox were tested.
-- **The first migration was written by hand.** See Migrations for the one-command check.
+- **Prisma doesn't manage the CHECK constraints.** `migrate dev` will not add or change them. If a validation rule changes, edit the constraint in the new migration's SQL by hand.
